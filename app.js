@@ -108,7 +108,7 @@ async function typeInto(el, text, ms = 46) {
 if (location.protocol === 'file:') $$('a[href]').forEach((a) => { const h = a.getAttribute('href'); if (!/^(https?:|#|mailto:)/.test(h)) a.setAttribute('href', h.replace(/\/(#|$)/, '/index.html$1')) })
 
 /* 밝은 구간: 스크롤을 내린 만큼만 움직인다 */
-const LT = $$('.lt'), set = (e, k, v) => e.style.setProperty(k, v), won = (a) => a.toFixed(1) + '억'
+const LITE = document.body.classList.contains('lite'), LT = $$('.lt'), set = (e, k, v) => e.style.setProperty(k, v), won = (a) => a.toFixed(1) + '억'
 window.covered = () => { let a = 1e9, b = -1e9; for (const e of LT) { const r = e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) continue; a = Math.min(a, r.top); b = Math.max(b, r.bottom) } return a <= 0 && b >= innerHeight }
 const FX = {
   cal(p, el) {
@@ -131,7 +131,7 @@ const FX = {
   link(p, el) { set(el, '--p', map(p, .06, .7)); $$('.era3>div', el).forEach((e, i) => { const o = map(p, .04 + i * .25, .16 + i * .25); e.style.opacity = o; e.style.transform = `translateY(${(1 - eo(o)) * 26}px)` }) },
   trust(p, el) {
     const D = (el.d ||= { r: $$('.tr', el), dr: $('.dr', el), ul: $('.dr ul', el), li: $$('.dr li', el), am: $('.am', el), ln: $$('.am>div', el), sg: $$('.sg', el), big: $('.big', el), dc: $$('.dc', el) })
-    const q = [map(p, .02, .5), map(p, .52, .74), map(p, .74, .96)]; D.r.forEach((e, i) => { set(e, '--f', q[i]); e.classList.toggle('on', !i || q[i] > 0) })
+    const all = map(p, .02, 1), q = [all, all, all]; /* 세 칸이 같이 시작해 같이 끝난다(12/22 사용자) */ D.r.forEach((e, i) => { set(e, '--f', q[i]); e.classList.add('on') })
     /* 1: 법령 이름이 차례로 지나가다 바뀐 법에서 멈추고, 바뀐 내용이 이어져 나온다 */
     const at = +D.dr.dataset.at, go = eio(map(q[0], 0, .6)), hit = go > .996, h = D.li[0].getBoundingClientRect().height; D.ul.style.transform = `translateY(${-lerp(3, at, go) * h}px)`
     if (D.hit !== hit) { D.hit = hit; D.li[at].classList.toggle('hit', hit); D.dr.classList.toggle('hit', hit) }
@@ -139,7 +139,17 @@ const FX = {
     /* 2: 막대가 하나씩 차며 합계가 오른다 */
     const n = map(q[1], .08, .9) * D.sg.length; let sum = 0; D.sg.forEach((e, i) => { const o = clamp(n - i); sum += e.dataset.v * o; e.style.transform = `scaleX(${o})` }); sum = Math.round(sum / 100) * 100; const a = Math.floor(sum / 10000), b = sum % 10000; const tx = (a ? a + '억 ' : '') + (b ? b.toLocaleString() + '만 ' : '') + '원'; if (D.tx !== tx) D.big.textContent = D.tx = tx; D.big.style.opacity = map(q[1], .04, .1)
     /* 3: 서류 네 장이 차례로 그려진다 */
-    D.dc.forEach((e, i) => { const o = map(q[2], .04 + i * .17, .4 + i * .17); [...e.children].forEach((c, j) => { const w = map(o, j ? .3 + j * .09 : 0, j ? .6 + j * .09 : .55); if (c.tagName === 'circle') { c.style.transform = `scale(${eo(w)})`; c.style.opacity = w } else c.style.strokeDashoffset = 1 - w }) })
+    D.dc.forEach((e, i) => { const o = map(q[2], .04 + i * .17, .4 + i * .17); [...e.children].forEach((c, j) => { const w = map(o, j ? .3 + j * .07 : 0, j ? .58 + j * .07 : .55); if (c.tagName === 'circle') { c.style.transform = `scale(${eo(w)})`; c.style.opacity = w } else c.style.strokeDashoffset = 1 - w }) })
+  },
+  /* 물음이 적히고 → 위로 올라가고 → 서류 벽을 훑어 한 장이 왼쪽으로 나오고 → 그 아래에 답이 붙는다 */
+  find(p, el) {
+    const D = (el.d ||= { q: $('.cq', el), w: $('.cw', el), l: $('.cl', el), r: $$('.ca dl>div', el), s: $('.cs', el), i: $('.ci', el), t: $('.ci span', el), e: $('.ci em', el), b: $('.ci b', el), doc: $('.fdoc', el), tx: $('.cq', el).textContent, ld: $('.cl', el).textContent })
+    const ty = map(p, .03, .22), sent = p > .255, up = eo(map(p, .255, .33)), t = sent ? '' : D.tx.slice(0, Math.round(ty * D.tx.length)); if (D.t0 !== t) D.t.textContent = D.t0 = t
+    D.e.style.display = t ? 'none' : ''; D.i.classList.toggle('wr', !!t); D.b.style.transform = `scale(${1 - Math.sin(map(p, .235, .265) * Math.PI) * .12})`
+    D.q.style.opacity = sent ? 1 : 0; D.q.style.transform = `translateY(${(1 - up) * (D.i.offsetTop - D.q.offsetTop)}px)`
+    D.w.style.opacity = Math.min(map(p, .33, .36), 1 - map(p, .6, .63)); const c = map(p, .54, .6); D.doc.style.opacity = c; set(D.doc, '--hl', eo(map(p, .61, .69)))
+    const n = Math.round(map(p, .66, .8) * D.ld.length); if (D.n !== n) { D.n = n; D.l.innerHTML = D.ld.slice(0, n) + '<span>' + D.ld.slice(n) + '</span>' }
+    D.r.forEach((e, k) => { const o = map(p, .8 + k * .045, .86 + k * .045); e.style.opacity = o; e.style.transform = `translateY(${(1 - eo(o)) * 10}px)` }); D.s.style.opacity = map(p, .94, .99)
   },
   svc(p, el) { const k = eio(map(p, .16, .66)); set(el, '--k', k); $$('.cdx', el).forEach((e, i) => { set(e, '--g', map(p, .42 + i * .12, .84 + i * .1)) }) },
   demo(p, el) {
@@ -163,11 +173,25 @@ const FX = {
     const fan = eo(map(p, .74, .88)), up = eo(map(p, .71, .8)); D.sh.forEach((e, i) => { const k = i - 1, w = small ? 96 : 270; e.style.opacity = map(p, .71, .75); e.style.transform = `translate(${k * w * fan}px,${(1 - up) * 210 + Math.abs(k) * 14 * fan}px) rotate(${k * (small ? 7 : 4) * fan}deg) scale(${lerp(.6, 1, up)})`; $$('i', e).forEach((l, j) => (l.style.transform = `scaleX(${eo(map(p, .8 + j * .012 + i * .02, .86 + j * .012 + i * .02))})`)) }); D.pdf.style.opacity = map(p, .9, .95)
   },
 }
+/* 저절로 움직이는 화면(12/22 사용자): 그 화면에 닿으면 스크롤과 상관없이 진행하고, 화면 밖으로 다 나가면 처음으로 돌아간다
+   data-auto="초:진행,…"            닿은 뒤 몇 초에 어디까지 나아가는지. data-at = 위 끝이 화면의 어디까지 올라오면 시작하는지
+   data-steps="경계,경계"           스크롤은 몇째 단계인지만 고르고, 단계 안은 저절로 진행(장충 AI 시연) */
+const STEP = [[0, .335, 2.6], [.345, .675, 3.4], [.685, 1, 2.2]]
+const along = (K, t) => { for (let i = 1; i < K.length; i++) if (t < K[i][0]) return lerp(K[i - 1][1], K[i][1], (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[K.length - 1][1] }
+const run = (o, r, dt, vh) => {
+  const d = o.el.dataset, off = r.bottom <= 0 || r.top >= vh, was = o.on
+  if (off) { o.on = false; o.t = o.p = 0 } else if (r.top < vh * (d.at || .4) && r.bottom > vh * .5) o.on = true
+  if (d.auto) { o.K ||= d.auto.split(',').map((q) => q.split(':').map(Number)); if (REDUCE) return 1; if (o.on) o.t = (o.t || 0) + dt; return along(o.K, o.t || 0) }
+  const q = clamp(-r.top / (r.height - vh)), n = d.steps.split(',').filter((x) => q >= +x).length, [lo, hi, sec] = STEP[n]; if (REDUCE) return hi; if (!o.on) return 0; if (!was) o.p = lo
+  o.p = o.p < lo ? Math.min(lo, o.p + dt * .9) : o.p > hi ? Math.max(hi, o.p - dt * 1.4) : Math.min(hi, o.p + dt * (hi - lo) / sec); return o.p }
 const PIN = $$('[data-pin]').map((el) => ({ el, v: 0, l: -1, f: FX[el.dataset.pin] })), NX = $$('.nx .cd'), ER = $('.era'), ES = $$('[data-era]'), EL = $('[data-pin=link]'), NV = $$('.top nav a[data-k]'), NS = NV.map((a) => $('#' + a.dataset.k)); let lt = performance.now()
 const tick = (n) => { requestAnimationFrame(tick); const dt = clamp((n - lt) / 1000, 0, .05), vh = innerHeight; lt = n
-  for (const o of PIN) { const r = o.el.getBoundingClientRect(); const raw = clamp(-r.top / (r.height - vh)); if (r.bottom < -vh || r.top > vh * 2) { o.v = raw; continue } o.v = REDUCE ? raw : lerp(o.v, raw, 1 - Math.exp(-9 * dt)); if (Math.abs(o.v - raw) < .0004) o.v = raw; const key = o.v + innerWidth * 10 + vh; if (key !== o.l) { o.l = key; o.f(o.v, o.el) } }
+  for (const o of PIN) { const r = o.el.getBoundingClientRect(), d = o.el.dataset
+    if (d.auto || d.steps) o.v = run(o, r, dt, vh)
+    else { const raw = clamp(-r.top / (r.height - vh)); if (r.bottom < -vh || r.top > vh * 2) { o.v = raw; continue } o.v = REDUCE ? raw : lerp(o.v, raw, 1 - Math.exp(-9 * dt)); if (Math.abs(o.v - raw) < .0004) o.v = raw }
+    const key = o.v + innerWidth * 10 + vh; if (key !== o.l) { o.l = key; o.f(o.v, o.el) } }
   NX.forEach((e, i) => set(e, '--e', REDUCE ? 1 : eo(map(e.parentNode.getBoundingClientRect().top, vh * (.92 - i * .06), vh * (.5 - i * .06)))))
-  document.body.classList.toggle('day', $('.first').getBoundingClientRect().bottom < 36)
+  document.body.classList.toggle('day', LITE || $('.first').getBoundingClientRect().bottom < 36)
   if (ER) { const tp = (e) => e.getBoundingClientRect().top, first = [0, 1, 2].map((i) => tp(ES.find((e) => +e.dataset.era === i))), all = tp(EL) < vh * .4; let c = 0; first.forEach((t, i) => { if (t < vh * .5) c = i })
     ER.classList.toggle('show', first[0] < vh * .5 && EL.getBoundingClientRect().bottom > vh * .5); $$('b', ER).forEach((b, i) => { b.classList.toggle('on', all || i === c); b.classList.toggle('past', i < c) }); $$('i', ER).forEach((l, i) => set(l, '--e', map(first[i + 1], vh * 1.3, vh * .5))) }
   let k = 0; NS.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) k = i }); NV.forEach((a, i) => a.classList.toggle('now', i === k)) }
@@ -175,9 +199,14 @@ requestAnimationFrame(tick)
 
 /* 회사명처럼 첫 화면으로 가는 단추는 지나온 장면을 되감지 않고 첫 화면을 바로 보인다 */
 const plain = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-$$('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); const cl = document.documentElement.classList; cl.add('cut'); setTimeout(() => cl.toggle('cut', false), 400); document.body.classList.toggle('day', false); scrollTo({ top: 0, behavior: 'instant' }); scr.raw = scr.v = 0; window.VT = 1; try { history.replaceState(null, '', location.pathname + location.search) } catch {} }))
+$$('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); const cl = document.documentElement.classList; cl.add('cut'); setTimeout(() => cl.toggle('cut', false), 400); document.body.classList.toggle('day', LITE); scrollTo({ top: 0, behavior: 'instant' }); scr.raw = scr.v = 0; window.VT = 1; try { history.replaceState(null, '', location.pathname + location.search) } catch {} }))
 if (document.body.classList.contains('jc')) $$('.top .brand,.top nav a:first-child').forEach((a) => a.addEventListener('click', (e) => { if (plain(e)) try { sessionStorage.home = '1' } catch {} }))
+/* 마지막 화면은 바닥 정보까지 합쳐 꼭 한 화면으로 끝난다 */
+{ const ft = $('footer'), fit = () => document.documentElement.style.setProperty('--fh', ft.offsetHeight + 'px'); new ResizeObserver(fit).observe(ft); fit() }
 
+/* 3D 가 안 되는 PC: 입체 그림 대신 미리 찍어 둔 그림(still/)을 깔고, 밝은 바탕에서 글이 그대로 읽히게 한다 */
+const GLX = $('#gl').getContext('webgl', { antialias: true, alpha: false, failIfMajorPerformanceCaveat: true })
+if (!GLX) { document.documentElement.classList.add('nogl'); const jc = document.body.classList.contains('jc'); $$('.sec').forEach((e, i) => e.style.setProperty('--st', `url(${jc ? '../' : ''}still/${jc ? 'jc' : 'co'}-${e.dataset.sc}${LITE && !i ? '-day' : ''}.webp)`)) } else {
 const D = Math.PI / 180, LN = [], FC = [], RD = [], R = rng(11)
 /* ---------- 모으기: 선(굵기가 일정한 띠)과 면 ---------- */
 const seg = (to, a, b, al, d0, len, g, ba = [0, 0], bb = [0, 0]) => { for (const [s, e] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) to.push(...a, ...b, ...ba, ...bb, s, e, al, d0, len, g) }
@@ -240,16 +269,49 @@ for (const x of [-64, -11, 11, 64]) for (let j = -2; j < 40; j++) seg(RD, [x, 0,
 for (let j = 0; j < 40; j++) seg(RD, [-64, 0, ZY(j)], [64, 0, ZY(j)], j % 5 === 3 ? .7 : .22, 0, .01, 0)
 
 /* ---------- 서류 432장 ---------- */
-const NP = 432, SEL = 36 * 7 + 22, PL3 = [128, 236, 352], PLN = [], PFC = []
+const NP = 432, SEL = 36 * 7 + 17, PL3 = [128, 236, 352], PLN = [], PFC = []
 const yearOf = []; { const want = Array.from({ length: 40 }, (_, j) => (j % 10 === 8 ? 30 : j % 5 === 3 ? 20 : j % 3 === 1 ? 8 : 3)); let s = want.reduce((a, b) => a + b); for (let j = 0; s < NP; j = (j + 7) % 40) { want[j]++; s++ } while (s > NP) { const j = want.indexOf(Math.max(...want)); want[j]--; s-- } want.forEach((n, j) => { for (let k = 0; k < n; k++) yearOf.push([j, k]) }) }
 for (let i = 0; i < NP; i++) { const r = [R(), R(), R(), R()], y = yearOf[i], at = [i, ...r, ...y]
   const S = (x0, y0, x1, y1, k) => { for (const [s, e] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) PLN.push(x0, y0, x1, y1, s, e, k, ...at) }
   S(-3.5, -5, 3.5, -5, 1); S(3.5, -5, 3.5, 5, 1); S(3.5, 5, -3.5, 5, 1); S(-3.5, 5, -3.5, -5, 1); S(-2.5, 3.6, .4 + r[1] * 1.6, 3.6, .9); for (let k = 0; k < 5; k++) S(-2.5, 2 - k * 1.25, k === 4 ? -.4 + r[2] * 2 : 2.5 - ((k * 7 + i) % 3) * .5, 2 - k * 1.25, k === 2 ? .52 : .5)
   for (const [x, y2] of [[-3.5, -5], [3.5, -5], [3.5, 5], [-3.5, -5], [3.5, 5], [-3.5, 5]]) PFC.push(x, y2, ...at) }
+let FRONT3 = null
+
+/* ---------- 회사 첫 화면 그림(장충 AI 의 단지와 다르게). hname: 회사 이름이 단지, hthree: 과거·현재·미래 세 터 ---------- */
+const FRONT = $('.sec').dataset.sc, TALL = innerWidth < innerHeight, FM = []
+const FL0 = LN.length, FC0 = FC.length
+const ground = (x0, x1, z0, z1, dp = -16, al = .9) => { const zz = Z4; quad([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], zz, 1, 0, 0)
+  for (const [a, b] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) { quad([[a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], dp, b[1]], [a[0], dp, a[1]]], zz, .97, 0, 0); for (const y of [0, dp]) line([a[0], y, a[1]], [b[0], y, b[1]], y ? al * .6 : al, 0, 0, .5); line([a[0], 0, a[1]], [a[0], dp, a[1]], al, .2) } }
+const tree = (x, z, r, d0, al = .6) => { const c = [x, 3 + r, z]; line([x, 0, z], [x, 3, z], al, d0, 23, .05); for (let k = 0; k < 12; k++) { const a = k * 30 * D, b = a + 30 * D; seg(LN, c, c, al, d0 + k * .01, .05, 23, [Math.cos(a) * r, Math.sin(a) * r], [Math.cos(b) * r, Math.sin(b) * r]) } }
+/* hname: 세운 글자. 앞면·옆면은 한 덩어리로 매끈하게, 층 줄은 그림 그리는 쪽에서 긋는다 */
+const WD = FRONT === 'hname' ? WORD[TALL ? 1 : 0] : null, WL = [], WFC = [], WZ = 21
+if (WD) WD.g.forEach(([cs, ts]) => {
+  const L = (a, b, al) => { for (const [s, e] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) WL.push(...a, ...b, s, e, al) }
+  for (const z of [WZ, -WZ]) for (let i = 0; i < ts.length; i += 2) WFC.push(ts[i] / 10, ts[i + 1] / 10, z, 0, 0, Math.sign(z))
+  cs.forEach((c) => { const n = c.length / 2, P = (i) => [c[((i + n) % n) * 2] / 10, c[((i + n) % n) * 2 + 1] / 10], nm = (i) => { const a = P(i), b = P(i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / l, (a[0] - b[0]) / l] }, dotn = (u, v) => u[0] * v[0] + u[1] * v[1]
+    const vn = (i, k) => { const u = nm(k), w = nm(i === k ? k - 1 : k + 1); if (dotn(u, w) < .9) return u; const m = [u[0] + w[0], u[1] + w[1]], l = Math.hypot(...m); return [m[0] / l, m[1] / l] }
+    for (let i = 0; i < n; i++) { const a = P(i), b = P(i + 1), na = vn(i, i), nb = vn(i + 1, i)
+      L([...a, WZ], [...b, WZ], 1); L([...a, -WZ], [...b, -WZ], .16); if (dotn(nm(i - 1), nm(i)) < .9) L([...a, WZ], [...a, -WZ], .34)
+      for (const [q, z, m] of [[a, WZ, na], [b, WZ, nb], [b, -WZ, nb], [a, WZ, na], [b, -WZ, nb], [a, -WZ, na]]) WFC.push(...q, z, ...m, 0) } }) })
+if (FRONT === 'hthree') {
+  /* 과거: 낮은 옛 단지 · 현재: 층이 열린 한 동 · 미래: 점선으로 그린 높은 동. 셋을 한 줄이 잇는다 */
+  const at3 = TALL ? [[-168, 74], [0, 0], [168, -74]] : [[-262, 0], [0, 0], [262, 0]], s = TALL ? 72 : 104, t = TALL ? 66 : 84
+  at3.forEach(([x, z], k) => { if (k < 2) ground(x - s, x + s, z - t, z + t) })
+  const dash = (a, b, al, g, d = .4) => { const L = Math.hypot(...a.map((v, i) => b[i] - v)), n = Math.max(1, Math.round(L / 5.4)); for (let i = 0; i < n; i++) { const p = (u) => a.map((v, k) => lerp(v, b[k], u)); line(p(i / n), p((i + .56) / n), al, d + .5 * i / n, g, .05) } }
+  const dbox = (cx, cz, L, W, h, g, fl) => { const P = [[cx - L / 2, cz + W / 2], [cx + L / 2, cz + W / 2], [cx + L / 2, cz - W / 2], [cx - L / 2, cz - W / 2]]; P.forEach((p, i) => { const q = P[(i + 1) % 4]; dash([p[0], 0, p[1]], [p[0], h, p[1]], .95, g); for (let y = 0; y <= h + .1; y += fl) dash([p[0], y, p[1]], [q[0], y, q[1]], y === 0 || y > h - fl / 2 ? .95 : .42, g, .5 + y / 260) }) }
+  { const [x, z] = at3[0], L = TALL ? 104 : 128; for (const [dz, dx] of [[-46, 8], [-4, -6], [40, 6]]) { const g = 1; obox(x + dx, z + dz, L, 13, 0, 16, 0, g, { win: true, al: .8 }); for (const k of [-.36, -.12, .12, .36]) obox(x + dx + L * k, z + dz, 6, 6, 16, 19.4, 0, g, { al: .7 }) } obox(x + L / 2 + 6 - (TALL ? 12 : 0), z - 24, 6, 6, 0, 52, 0, 2, { al: .85 }); for (let i = 0; i < 14; i++) tree(x + lerp(-s + 8, s - 8, R()), z + [-25, 18, 62][i % 3] + R() * 4, lerp(2.2, 3.4, R()), .5) }
+  { const [x, z] = at3[1], b = 14.4, L = TALL ? 74 : 92; for (let i = 0; i < 5; i++) { obox(x, z, L, 24, i * b, i * b + b, 0, 3 + i, { win: true }); const y = i * b + b; for (const u of [-.3, -.1, .1, .3]) line([x + L * u, y, z - 12], [x + L * u, y, z + 12], .6, .5, 3 + i); line([x - L / 2, y, z], [x + L / 2, y, z], .6, .5, 3 + i) }
+    obox(x, z, L, 24, 72, 73.6, 0, 8, {}); for (const k of [-.28, .28]) obox(x + L * k, z, 9, 9, 73.6, 80, 0, 8, { al: .9 }); for (let i = 0; i < 16; i++) tree(x + lerp(-s + 8, s - 8, R()), z + (i % 2 ? 1 : -1) * lerp(28, t - 8, R()), lerp(2, 3.2, R()), .5); for (let i = 0; i < 7; i++) car(x - 30 + i * 9, z + t - 14, 90, 0) }
+  { const [x, z] = at3[2]; dbox(x - (TALL ? 18 : 34), z + 10, TALL ? 44 : 50, 26, 112, 9, 11.2); dbox(x + (TALL ? 30 : 40), z - 18, TALL ? 36 : 46, 24, 78, 9, 11.2); const P = [[x - s, z - t], [x + s, z - t], [x + s, z + t], [x - s, z + t]]; P.forEach((p, i) => dash([p[0], 0, p[1]], [P[(i + 1) % 4][0], 0, P[(i + 1) % 4][1]], .8, 0, .3)); for (let k = 1; k < 6; k++) dash([x - s + s * k / 3, 0, z - t], [x - s + s * k / 3, 0, z + t], .3, 0, .4); for (let k = 1; k < 5; k++) dash([x - s, 0, z - t + 2 * t * k / 5], [x + s, 0, z - t + 2 * t * k / 5], .3, 0, .4) }
+  /* 잇는 줄과 세 점 */
+  const zl = t + 16, N3 = at3.map(([x, z]) => [x, .4, z + zl]), dot = (c) => { for (const r of TALL ? [6, 4, 2] : [3.4, 2.2, 1]) for (let k = 0; k < 16; k++) { const a = k * 22.5 * D, b = a + 22.5 * D; seg(FM, c, c, 1, .2, .1, 0, [Math.cos(a) * r, Math.sin(a) * r], [Math.cos(b) * r, Math.sin(b) * r]) } }
+  N3.forEach(dot); for (let k = 0; k < 2; k++) seg(FM, N3[k], N3[k + 1], 1, .5 + k * .7, .7, 0); FRONT3 = N3
+}
+const FL = LN.splice(FL0), FFC = FC.splice(FC0), nFL = FL.length / 16, nFF = FFC.length / 10, nFM = FM.length / 16
 
 /* ---------- WebGL ---------- */
-const cv = $('#gl'), gl = cv.getContext('webgl', { antialias: true, alpha: false })
-if (gl) { gl.clearColor(.0784, .1098, .1804, 1); gl.clear(gl.COLOR_BUFFER_BIT) }  // 첫 그림 전에도 까맣지 않게
+const cv = $('#gl'), gl = GLX
+if (gl) { if (LITE) gl.clearColor(.953, .965, .984, 1); else gl.clearColor(.0784, .1098, .1804, 1); gl.clear(gl.COLOR_BUFFER_BIT) }  // 첫 그림 전에도 까맣지 않게
 const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o }
 const prog = (v, f, at) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); at.forEach((a, i) => gl.bindAttribLocation(p, i, a[0])); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n) } return { p, u, at, n: at.reduce((a, b) => a + b[1], 0) } }
 gl.getExtension('OES_standard_derivatives')
@@ -266,7 +328,7 @@ void main(){vec4 g=u_g[int(a_m.z+.5)];vec3 A=a_p;if(A.y>0.)A.y*=g.w;A+=g.xyz;v_u
 precision highp float;varying vec2 v_uv;varying vec4 v_m;varying float v_d,v_s;uniform vec3 u_ink,u_wn;uniform vec2 u_fog;uniform float u_al;
 float h(vec2 p){p=fract(p*vec2(.1031,.1130)+v_s*.0137);p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x*7.13+p.y*3.7);}
 void main(){vec3 c=u_ink*mix(1.,v_m.x,u_al);float f=smoothstep(u_fog.x,u_fog.y,v_d);
-if(v_m.y>.5){vec2 px=fwidth(v_uv);float p=max(px.x,px.y);
+if(v_m.y>2.5)c=mix(u_ink,mix(u_wn,vec3(.86,.9,.96),.5),v_m.x*u_al);else if(v_m.y>.5){vec2 px=fwidth(v_uv);float p=max(px.x,px.y);
  if(v_m.y<1.5){vec2 cs=vec2(3.6,3.2),g=v_uv/cs,id=floor(g),q=(fract(g)-.5)*cs;float d=max(abs(q.x)-1.2,abs(q.y-.1)-.86);if(id.x>=0.&&id.x<v_m.w){float far=smoothstep(.28,1.1,p),o=1.-smoothstep(p*.4,p*1.25,abs(d)),m=1.-smoothstep(p*.3,p,abs(q.x)),fill=1.-smoothstep(-p*.5,p*.5,d);c=mix(c,u_wn,mix(max(o*.5,m*step(d,0.)*.22),.15,far)*u_al);c=mix(c,u_wn,fill*step(h(id+3.),.16)*.2*u_al*(1.-far));}}
  else{float fy=abs(fract(v_uv.y/3.2)-.5)*3.2,o=1.-smoothstep(p*.4,p*1.25,1.6-fy);c=mix(c,u_wn,mix(o*.34,.1,smoothstep(.4,1.4,p))*u_al);}}
 gl_FragColor=vec4(mix(c,u_ink,f),1.);}`, [['a_p', 3], ['a_uv', 2], ['a_m', 4], ['a_sd', 1]])
@@ -289,7 +351,20 @@ void main(){Po o=now();vec3 A=o.c+(o.X*a_l.x+o.Y*a_l.y)*o.s,Q=o.c+(o.X*a_l.z+o.Y
  float hl=0.;if(a_id==${SEL}.&&abs(a_k-.52)<.01)hl=u_sel;if((a_id==${PL3[0]}.||a_id==${PL3[1]}.||a_id==${PL3[2]}.)&&u_b==3&&a_k>.95)hl=u_pull;c=mix(c,u_lamp,max(hl,o.m));al=mix(al,1.,hl);v_c=vec4(c,clamp(al,0.,1.)*u_al);v_d=distance(a_s.y<.5?A:Q,u_eye);}`, LFS, [['a_l', 4], ['a_s', 2], ['a_k', 1], ...PA])
 const QF = prog(HEAD3 + POSE + `attribute vec2 a_l;varying float v_d,v_a;void main(){Po o=now();vec3 A=o.c+(o.X*a_l.x+o.Y*a_l.y)*o.s;v_a=a_id==${SEL}.?1.+u_sel*.6:1.;v_d=distance(A,u_eye);gl_Position=u_m*vec4(A,1.);}`,
 'precision highp float;varying float v_d,v_a;uniform vec3 u_ink;uniform vec2 u_fog;void main(){float f=smoothstep(u_fog.x,u_fog.y,v_d);gl_FragColor=vec4(mix(u_ink*(1.+.16*v_a),u_ink,f),1.);}', [['a_l', 2], ...PA])
+const WLV = 'uniform float u_lv,u_sw,u_mir,u_k;uniform vec2 u_sz;float lv(float x){return clamp(u_lv*1.4-(x/u_sz.x+.5)*.4,0.,1.)*(u_sz.y+1.);}float beam(vec3 p){return exp(-pow((p.x-p.z*.6-u_sw)/64.,2.));}'
+const WPL = WD && prog(HEAD3 + BAND + `uniform float u_mir;attribute vec3 a_p,a_q;attribute vec2 a_s;attribute float a_a;varying vec3 v_p;varying float v_a;
+void main(){vec3 A=a_p,Q=a_q;v_p=a_s.y<.5?A:Q;v_a=a_a;A.y*=u_mir;Q.y*=u_mir;gl_Position=band(A,Q,a_s);}`, 'precision highp float;varying vec3 v_p;varying float v_a;uniform vec3 u_ln,u_lamp;' + WLV + `
+void main(){float L=lv(v_p.x);if(v_p.y>L)discard;float e=L<u_sz.y?exp(-(L-v_p.y)/5.):0.;gl_FragColor=vec4(mix(u_ln,u_lamp,e),v_a*(.62+.38*beam(v_p)+e)*u_k*(u_mir<0.?.3*exp(-v_p.y/30.):1.));}`, [['a_p', 3], ['a_q', 3], ['a_s', 2], ['a_a', 1]])
+const WPF = WD && prog(HEAD3 + 'uniform float u_mir;attribute vec3 a_p,a_n;varying vec3 v_p,v_n;void main(){v_p=a_p;v_n=a_n;vec3 A=a_p;A.y*=u_mir;gl_Position=u_m*vec4(A,1.);}', `#extension GL_OES_standard_derivatives : enable
+precision highp float;varying vec3 v_p,v_n;uniform vec3 u_ink,u_wn,u_ln,u_lamp;` + WLV + `
+void main(){float L=lv(v_p.x);if(v_p.y>L)discard;vec3 n=normalize(v_n);float fr=step(.5,n.z),up=smoothstep(.5,.95,n.y),y=v_p.y/u_sz.y,b=beam(v_p);
+float bk=smoothstep(21.,-19.,v_p.z)*(1.-fr),sh=fr>.5?.04+.2*y*y:.06+.62*max(0.,dot(n,normalize(vec3(-.6,.8,0.))));sh*=1.-.86*bk;
+float g=v_p.y/6.25,w=fwidth(g),d=.5-abs(fract(g)-.5),o=(1.-smoothstep(.35,1.15,d/max(w,1e-4)))*(1.-up)*(1.-smoothstep(.2,.5,w));
+vec3 c=mix(u_ink,u_wn,sh+b*(fr>.5?.2:.12));c=mix(c,u_ln,o*(fr>.5?.2+.12*y+.6*b:.12*(1.-bk)));
+float e=L<u_sz.y?exp(-(L-v_p.y)/7.):0.;c=mix(c,u_lamp,e*.75);gl_FragColor=vec4(mix(u_ink,c,u_k*(u_mir<0.?.3*exp(-v_p.y/30.):1.)),1.);}`, [['a_p', 3], ['a_n', 3]])
 const buf = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b }
+const bWL = WD && buf(WL), bWF = WD && buf(WFC), nWL = WL.length / 9, nWF = WFC.length / 6
+const bFL = nFL ? buf(FL) : 0, bFF = nFF ? buf(FFC) : 0, bFM = nFM ? buf(FM) : 0
 const bL = buf(LN), bF = buf(FC), bR = buf(RD), bQ = buf(PLN), bP = buf(PFC), nL = LN.length / 16, nF = FC.length / 10, nR = RD.length / 16, nQ = PLN.length / 14, nP = PFC.length / 9
 const bind = (b, P) => { gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, b); let o = 0; for (let i = 0; i < 8; i++) i < P.at.length ? gl.enableVertexAttribArray(i) : gl.disableVertexAttribArray(i); P.at.forEach((a, i) => { gl.vertexAttribPointer(i, a[1], gl.FLOAT, false, P.n * 4, o * 4); o += a[1] }) }
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s } return o }
@@ -298,12 +373,18 @@ gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blend
 
 /* ---------- 장면: 섹션마다 data-sc 로 고른다. 쪽마다 쓰는 장면만 고르면 된다 ---------- */
 const PRE = {
-  hero: [0, 1, 1, 0, 0], bldg: [1, 1, 1, 0, 0], docs: [0, 1, .85, 0, 1], find: [0, 1, .3, 0, 2], check: [0, 0, .5, 0, 3],
+  hero: [0, 1, 1, 0, 0], hname: [0, 0, 0, 0, 0], hthree: [0, 0, 0, 0, 0], bldg: [1, 1, 1, 0, 0], docs: [0, 1, .85, 0, 1], find: [0, 1, .3, 0, 2], check: [0, 0, .5, 0, 3],
   piles: [0, 0, .3, 0, 3], year: [0, 0, 0, 1, 4], link: [1, 1, .85, 0, 5], jc: [.16, 1, 1, 0, 0], jch: [.16, 1, 1, 0, 0], end: [0, 1, 1, 0, 0],
 } /* [열림, 솟음, 단지, 길, 서류 모양] */
+/* 폰: 첫 화면 그림을 머리줄과 글 사이 빈자리에 맞춘다. 그림 가로·세로 크기 → [거리, 세로 밀기] */
+const HX = { top: 380, h: 780 }, TX0 = $('.sec .tx'); const isM = typeof MORE !== 'undefined' && !!MORE[FRONT]; if (FRONT3 || isM || FRONT === 'hname') { const ro = new ResizeObserver(() => { HX.top = TX0.offsetTop; HX.h = TX0.offsetParent.offsetHeight }); ro.observe(TX0); ro.observe(TX0.offsetParent) }
+const fit = (w, h, a) => { const room = Math.max(110, HX.top - 60); return [Math.max(w / (.4987 * a * .9), h * HX.h / (.4987 * room * .9)), 1 - 2 * (60 + room / 2) / HX.h] }
+const MR = isM ? MORE[FRONT]({ gl, prog, buf, bind, HEAD3, BAND, TALL, fit }) : null; if (MR) PRE[FRONT] = [0, 0, 0, 0, 0]
 /* [가운데 x,y,z, 거리, 내려보는 각, 도는 각, 화면 가로 밀기, 세로 밀기] h: 그 장면 안에서 내린 만큼 */
 const CAM = {
   hero: (m, k) => (m ? [0, 16, 0, 1180, 34, -36, 0, .34] : [0, 14, 0, 700 * k, 30, -34, .33, .02]),
+  hname: (m, k, h, a) => (m ? (([d, y]) => [0, 104, 0, d, 7, -14 + h * 10, 0, y])(TALL ? fit(436, 262, a) : fit(860, 300, a)) : [0, 42, 0, 816 * k, 7, -17 + h * 12, .055, -.37]),
+  hthree: (m, k, h, a) => (m ? (([d, y]) => [0, 22, 20, d, 26, -10, 0, y])(TALL ? fit(470, 290, a) : fit(760, 320, a)) : [0, 40, 0, 930 * k, 19, -15, 0, -.32]),
   bldg: (m, k, h) => (m ? [F.x, 66, F.z, 620, 20, -34 + h * 26, 0, .36] : [F.x + 8, 57, F.z, 392 * k, 19, -36 + h * 26, .36, 0]),
   docs: (m, k, h) => (m ? [0, 70, 0, 1250, 16, 6 + h * 30, 0, .34] : [0, 72, 0, 640 * k, 15, 4 + h * 30, -.24, 0]),
   find: (m, k, h, a) => (m ? [0, 124, 0, 500, 1, 0, 0, .36] : [0, 121, 0, 370 * Math.max(1, 1.7 / a), 1, -3 + h * 6, 0, .3]),
@@ -315,19 +396,30 @@ const CAM = {
   link: (m, k, h) => (m ? [F.x, 62, F.z, 960, 9, -10 + h * 20, 0, .24] : [F.x, 62, F.z, 520 * k, 9, -12 + h * 24, 0, -.02]),
   end: (m, k) => (m ? [0, 10, 0, 1180, 30, 44, 0, -.42] : [0, 10, 0, 640 * k, 24, 40, 0, -.3]),
 }
+if (MR) CAM[FRONT] = MR.cam
 const secs = $$('.sec'), SC = secs.map((s) => s.dataset.sc), LAST = secs.length - 1, role = (n) => SC.indexOf(n)
 const RO = { bldg: role('bldg'), find: role('find'), check: role('check'), year: role('year'), jc: role('jc'), link: role('link') }, word = (n, at, d) => { const s = secs[role(n)]; return ((s && s.dataset[at]) || d).split('|') }
-const WF = word('find', 'tag', '입주자대표회의 회의록 3쪽|예시 화면입니다'), WC = word('check', 'tag', '법령과 지침|우리 단지 관리규약|우리 단지 서류')
+const WC = word('check', 'tag', '법령과 지침|우리 단지 관리규약|우리 단지 서류')
 const col = (q) => SC.map((n) => PRE[n][q]), OPEN = col(0), RISE = col(1), CITY = col(2), ROAD = col(3), SHAPE = col(4)
 const cam = (i, h) => { const a = innerWidth / innerHeight; return CAM[SC[i]](a < 1, Math.max(1, 1.9 / a), h, a) }
 const inner = secs.map((s) => s.firstElementChild), scrim = secs.map((s) => { const d = document.createElement('div'); d.className = 'scrim ' + s.className.replace('sec', ''); document.body.append(d); return d })
-const where = () => { const y = scr.v * innerHeight; for (let i = secs.length - 1; i >= 0; i--) { const a = secs[i].offsetTop, b = a + secs[i].offsetHeight - innerHeight; if (y >= a || i === 0) { if (y <= b || i === secs.length - 1) return [i, 0, b > a ? clamp((y - a) / (b - a)) : 0]; return [i, clamp((y - b) / (secs[i + 1].offsetTop - b)), 1] } } return [0, 0, 0] }
+/* data-h: 그 장면에 닿을 때 이미 나아가 있는 정도. 사이에 밝은 구간(.lt)이 끼면 그 뒤에 가려진 동안 장면을 바꾼다 */
+const H0 = secs.map((x) => +x.dataset.h || 0), LTB = secs.map((x, i) => { for (let n = x.nextElementSibling; n && n !== secs[i + 1]; n = n.nextElementSibling) if (n.classList.contains('lt')) return i < LAST; return false })
+let EDGE = [0, 9]
+const where = () => {
+  const vh = innerHeight, end = (i) => secs[i].offsetTop + secs[i].offsetHeight - vh
+  LTB.forEach((q, i) => { if (!q) return; const m = (end(i) + secs[i + 1].offsetTop) / 2; if (scr.v * vh < m !== scrollY < m) scr.v = scr.raw })
+  const y = scr.v * vh
+  for (let i = LAST; i >= 0; i--) { const a = secs[i].offsetTop, b = end(i), long = b > a + 2; if (y < a && i) continue
+    if (y <= b || i === LAST) { EDGE = [0, 9]; return [i, 0, long && !H0[i] ? clamp((y - a) / (b - a)) : H0[i]] }
+    const n = secs[i + 1].offsetTop; EDGE = [(y - b) / vh, (n - y) / vh]; let f = clamp((y - b) / (n - b)); if (LTB[i]) { const A = b + vh, B = n - vh; f = B - A < 2 ? +(y >= (A + B) / 2) : clamp((y - A) / (B - A)) }
+    return [i, f, long && !H0[i] ? 1 : H0[i]] }
+  return [0, 0, 0] }
 
 /* 이름표: [장면, 자리, 글, 작은 글, dx, dy, 종류] */
 const G = Array.from({ length: NG }, () => [0, 0, 0, 1]), at = (g, x, y, z) => () => { const o = G[g]; return [x + o[0], (y > 0 ? y * o[3] : y) + o[1], z + o[2]] }
 const TAGS = [
   ...[[at(16, F.x + 15, H + 6, F.z), '지붕 방수', '15년마다 전면 수리', 60, -34], [at(17, F.x + 3.5, 40, F.z - 1), '승강기', '와이어로프 5년, 기계장치 15년', 64, -40], [at(13, F.x + 27, 26, F.z + 7), '외부 페인트칠', '8년마다 전면 도장', 66, 60], [at(19, F.x + 24, -8, F.z + 4), '급수펌프와 급수관', '펌프 10년, 급수관 15년', 66, 54], [at(10, -20, 9, 72), '관리사무소', '이 모든 때를 챙기는 곳', -40, 70]].map((t) => [RO.bldg, ...t]),
-  [RO.find, () => SP, WF[0], WF[1] || '', -70, -60, 'sel'],
   [RO.check, () => [-50, 190 * .62 + 2, 0], WC[0], '', 40, -46, 'st'], [RO.check, () => [0, 100 * .62 + 2, 0], WC[1], '', 40, -46, 'st'], [RO.check, () => [50, 142 * .62 + 2, 0], WC[2], '', 40, -46, 'st'],
   ...[3, 8, 13, 18, 23, 28, 33, 38].map((j) => [RO.year, () => [0, 0, ZY(j)], String(2027 + j), '', 0, 0, 'yr']),
 ].filter((t) => t[0] >= 0)
@@ -342,46 +434,69 @@ const type = (q, p) => { const n = Math.round(clamp(p) * q.x.length); if (n !== 
 const NAV = $$('.top [data-ch]'), yrEl = $('#yr'); let navAt = -1
 /* 첫 화면은 남색 바탕, 그 아래는 밝은 바탕. 첫 화면의 아래 끝이 둘의 경계다 */
 const NIGHT = { ink: [.0784, .1098, .1804], ln: [.86, .91, 1], wn: [.62, .74, 1], pn: [1, 1, 1], lamp: [.2353, .7608, .6824] }, DAY = { ink: [.953, .965, .984], ln: [.17, .24, .40], wn: [.33, .45, .70], pn: [.15, .21, .35], lamp: [.04, .56, .49] }
+const DAYW = { ...DAY, ln: [.09, .15, .30], wn: [.20, .33, .62] } /* 밝은 첫 화면의 글자 */
+let TXF; const FD = PIN.find((o) => o.el.dataset.pin === 'find')
 let TH = NIGHT; let mx = 0, my = 0, sel = 0, pull = 0
+const FLB = (FRONT3 || (MR && MR.labels)) && ['과거', '현재', '미래'].map((t) => { const b = document.createElement('b'); b.className = 'f3 ' + ((MR && MR.cls) || ''); b.textContent = t; b.style.opacity = 0; secs[0].firstElementChild.append(b); return b })
 const st = stage(cv, (s) => {
-  const yb = secs[0].getBoundingClientRect().bottom, split = yb > 0 && yb < s.h; scrim.forEach((e, k) => { const c = !split ? '' : k ? `inset(${yb}px 0 0 0)` : `inset(0 0 calc(100% - ${yb}px) 0)`; if (e.c !== c) e.style.clipPath = e.c = c })
+  const yb = secs[0].getBoundingClientRect().bottom, split = yb > 0 && yb < s.h; scrim.forEach((e, k) => { const c = !split || (!k && (WD || LTB[0])) ? '' : k ? `inset(${yb}px 0 0 0)` : `inset(0 0 calc(100% - ${yb}px) 0)`; if (e.c !== c) e.style.clipPath = e.c = c })
   scr.upd(s.dt, 6); const hid = !!(window.covered && covered()); if (hid !== wasHid) document.body.classList.toggle('cov', wasHid = hid); if (hid) return; const T = REDUCE ? 99 : s.t + (window.VT ? 9 : 0) /* 회사 소개에서 창이 커지며 넘어온 경우 건물이 선 채로 시작 */, small = s.w < 900, [i, f, h] = where(), j = Math.min(i + 1, LAST), e = smooth(map(f, .06, .94)), mix = (A) => lerp(A[i], A[j], e)
-  const ca = cam(i, h), cb = f > 0 ? cam(j, 0) : ca, c = ca.map((v, k) => lerp(v, cb[k], e)), only = (k) => (f > 0 ? (i === k ? 1 - e : j === k ? e : 0) : i === k ? 1 : 0)
+  const ca = cam(i, h), cb = f > 0 ? cam(j, H0[j]) : ca, c = ca.map((v, k) => lerp(v, cb[k], e)), only = (k) => (f > 0 ? (i === k ? 1 - e : j === k ? e : 0) : i === k ? 1 : 0)
   const intro = smooth(map(T, .4, 3.6)); if (i === 0) { c[3] *= lerp(1.5, 1, intro); c[4] = lerp(62, c[4], Math.max(intro, e)); c[5] += lerp(-40, 0, intro) }
+  if ((WD || MR) && i === 0) { const q = 1 - Math.pow(1 - map(T, .1, 4.2), 4); c[3] = ca[3] * lerp(1.16, 1, q) * (1 - e) + cb[3] * e; c[4] = lerp(ca[4], cb[4], e); c[5] = lerp(ca[5] + lerp(-20, 0, q), cb[5], e) }
   mx = lerp(mx, mouse.x - .5, 1 - Math.exp(-3 * s.dt)); my = lerp(my, mouse.y - .5, 1 - Math.exp(-3 * s.dt)); const calm = 1 - only(RO.year) * .7 - only(RO.find) * .5
   c[5] += (mx * 10 + (REDUCE ? 0 : Math.sin(T * .16) * 2.4)) * calm; c[4] = clamp(c[4] - my * 5 * calm, 1, 88)
-  const P = c[4] * D, Y = c[5] * D, cp = Math.cos(P), sp = Math.sin(P), cy = Math.cos(Y), sy = Math.sin(Y), back = [cp * sy, sp, cp * cy], up = [-sp * sy, cp, -sp * cy], right = [cy, 0, -sy], eye = [0, 1, 2].map((k) => c[k] + back[k] * c[3]), dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
-  const V = new Float32Array([right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, -dot(right, eye), -dot(up, eye), -dot(back, eye), 1]), fv = 1 / Math.tan(14 * D), as = s.w / s.h, n = Math.max(4, c[3] * .05), fr = c[3] + 2600
+  /* 밝은 구간과 맞닿은 장면은 그림도 글과 함께 올라오고 올라간다(ride: 화면 몇 칸) */
+  const sk = f > 0 && LTB[i] ? j : i, sr = secs[sk].getBoundingClientRect(), ride = LTB[sk] && sr.bottom < s.h ? (s.h - sr.bottom) / s.h : sk && LTB[sk - 1] && sr.top > 0 ? -sr.top / s.h : 0; c[7] += 2 * ride; if (WD && TALL && i === 0 && f > 0) c[7] -= 1.1 * Math.max(0, yb) / s.h
+  scrim.forEach((e, k) => { const y = WD && !k ? yb - s.h : k === sk ? -ride * s.h : 0, t = y ? `translateY(${y}px)` : ''; if (e.t !== t) e.style.transform = e.t = t })
+  const as = s.w / s.h, view = (c) => { const P = c[4] * D, Y = c[5] * D, cp = Math.cos(P), sp = Math.sin(P), cy = Math.cos(Y), sy = Math.sin(Y), back = [cp * sy, sp, cp * cy], up = [-sp * sy, cp, -sp * cy], right = [cy, 0, -sy], eye = [0, 1, 2].map((k) => c[k] + back[k] * c[3]), dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+  const V = new Float32Array([right[0], up[0], back[0], 0, right[1], up[1], back[1], 0, right[2], up[2], back[2], 0, -dot(right, eye), -dot(up, eye), -dot(back, eye), 1]), fv = 1 / Math.tan(14 * D), n = Math.max(4, c[3] * .05), fr = c[3] + 2600
   const M = mul(new Float32Array([fv / as, 0, 0, 0, 0, fv, 0, 0, -c[6], -c[7], (fr + n) / (n - fr), -1, 0, 0, (2 * fr * n) / (n - fr), 0]), V)
+  return { M, eye, up, right, back } }, VC = view(c), { M, eye, up, right } = VC
   const proj = (q) => { const o = [0, 1, 3].map((r) => M[r] * q[0] + M[4 + r] * q[1] + M[8 + r] * q[2] + M[12 + r]); return [(o[0] / o[2] * .5 + .5) * s.w, (.5 - o[1] / o[2] * .5) * s.h, o[2]] }
+  const cw = WD && yb > 0 ? cam(0, 0) : null; if (cw) { const q = 1 - Math.pow(1 - map(T, .1, 4.2), 4); cw[3] *= lerp(1.16, 1, q); cw[4] = clamp(cw[4] - my * 5, 1, 88); cw[5] += lerp(-20, 0, q) + mx * 10 + (REDUCE ? 0 : Math.sin(T * .16) * 2.4); cw[7] += 2 * (1 - yb / s.h) }
   /* 동이 솟고, 한 동이 열리고, 차가 다닌다 */
   const op = smooth(mix(OPEN)) + .03 * Math.sin(T * .9) * SC.reduce((a, n, k) => a + (n === 'jc' || n === 'jch' ? only(k) : 0), 0), ri = mix(RISE), rise = (x) => Math.max(.001, smooth(clamp(ri * 1.5 - ((x + 200) / 400) * .5)) * eo(map(T, 1 + ((x + 200) / 400) * 1.1, 2.4 + ((x + 200) / 400) * 1.1)))
   const sink = 1 - only(RO.link); TW.forEach((t, k) => (G[k + 1] = [0, 0, 0, Math.max(.001, rise(t[0]) * sink)])); G[10] = [0, 0, 0, Math.max(.001, rise(-20) * sink)]; const rf = rise(F.x)
   for (let k = 0; k < 5; k++) G[11 + k] = [0, op * (30 + k * 8.4), 0, rf]; G[16] = [0, op * 74, 0, rf]; const cx = eio(clamp(op * 1.25 - .25)) * 46; G[17] = [cx, op * 34, 0, rf]; G[18] = [cx, op * 34 + (H - 5) * (.5 - .5 * Math.cos(T * .55)) * rf, 0, rf]; G[19] = [0, op * 24, 0, rf]
   const run = (v, o) => ((((T * v + o) % 372) + 372) % 372) - 186; G[20] = [run(16, 20), 0, 0, rf]; G[21] = [run(-13, 190), 0, 0, rf]; G[22] = [run(16, 240), 0, 0, rf]; G[23] = [0, 0, 0, Math.max(.001, rise(0) * sink)]
-  const ug = new Float32Array(G.flat()), city = mix(CITY), fog = only(RO.year) > .5 ? [420, 980] : [c[3] * 1.2 + 200, c[3] * 1.6 + 700]
+  /* 회사 첫 화면 그림: 내리면 가라앉으며 사라지고 단지가 솟는다 */
+  const fa = (nFL || WD || MR) && i === 0 ? 1 - smooth(map(f, .05, .36)) : 0, lift = (q) => Math.max(.001, eo(map(T, .5 + q * .13, 1.9 + q * .13)) * fa), g2 = Array.from({ length: NG }, () => [0, 0, 0, 1])
+  if (fa && !WD && !MR) { { const w = 3.2 + 1.2 * Math.sin(T * .7), o = eio(map(T, 2, 3.4)) * fa; g2[1] = g2[2] = [0, 0, 0, lift(0)]; for (let k = 0; k < 6; k++) g2[3 + k] = [0, (k + .3) * w * o, 0, lift(3)]; g2[9] = [0, 0, 0, lift(7)] } g2[23] = [0, 0, 0, lift(5)] }
+  const ug2 = new Float32Array(g2.flat())
+  if (FLB) FLB.forEach((e, k) => { const [x, y0] = proj(MR ? MR.pos(k) : FRONT3[k]), y = y0 - (k ? FLB.top : (FLB.top = e.offsetParent.getBoundingClientRect().top)); e.style.transform = `translate(${MR && MR.dx ? '0' : '-50%'},0) translate(${x}px,${y + (MR ? MR.dy : 16)}px)`; e.style.opacity = fa * map(T, 1.2 + k * .5, 1.7 + k * .5) })
+  const ug = new Float32Array(G.flat()), city = (nFL || WD || MR) && i === 0 ? CITY[j] * smooth(WD ? map(f, .02, .5) : map(f, .3, .92)) : mix(CITY), fog = only(RO.year) > .5 ? [420, 980] : [c[3] * 1.2 + 200, c[3] * 1.6 + 700]
   /* 그 장면 안에서 내린 만큼: 물음이 적히고 → 서류를 훑고 → 한 장(세 장)이 나온다. 떠날 때는 제자리로 */
-  const hk = (k) => (k < 0 ? 0 : i === k ? (f > 0 ? 1 : h) : i > k ? 1 : 0), stay = (k) => (k >= 0 && i === k ? (f > 0 ? 1 - map(f, 0, .3) : 1) : 0), pF = hk(RO.find), pC = hk(RO.check)
-  QS.forEach((q) => type(q, REDUCE ? 1 : map(hk(q.s), .02, .26)))
-  const scan = !REDUCE && i === RO.find && f === 0 && pF > .28 && pF < .6 ? lerp(-210, 210, map(pF, .28, .6)) : -999
-  sel = (REDUCE ? 1 : smooth(map(pF, .52, .74))) * stay(RO.find); pull = (REDUCE ? 1 : smooth(map(pC, .3, .52))) * stay(RO.check)
+  const hk = (k) => (k < 0 ? 0 : i === k ? h : f > 0 && j === k ? H0[k] * map(f, .5, 1) : i > k ? 1 : 0), stay = (k) => (k < 0 ? 0 : i === k ? (f > 0 ? 1 - map(f, 0, .3) : 1) : f > 0 && j === k && H0[k] ? 1 : 0), pF = FD ? FD.v : 0, pC = hk(RO.check)
+  QS.forEach((q) => type(q, REDUCE || H0[q.s] ? 1 : map(hk(q.s), .02, .26)))
+  const scan = !REDUCE && only(RO.find) > .5 && pF > .3 && pF < .5 ? lerp(-200, 200, map(pF, .3, .5)) : -999
+  sel = (REDUCE ? 1 : smooth(map(pF, .42, .56))) * (small ? 0 : stay(RO.find)); pull = (REDUCE ? 1 : smooth(map(pC, .3, .52))) * stay(RO.check)
   SP = small ? [0, 134, 120] : [Math.min(74, 40 * as), 123, 140]; SS = small ? 6.6 : 5
+  /* 찾은 서류는 왼쪽 회의록 자리로 날아와 그대로 겹친다 */
+  if (FD && !small && only(RO.find) > 0) { const e = FD.doc ||= $('.fdoc', FD.el), w = e.offsetWidth, hh = e.offsetHeight, nx = (e.offsetLeft + w / 2) / s.w * 2 - 1, ny = 1 - (e.offsetTop + hh / 2) / s.h * 2, dd = c[3] * .42, tn = Math.tan(14 * D), X = (nx - c[6]) * dd * as * tn, Y2 = (ny - c[7]) * dd * tn; SP = eye.map((v, k) => v - VC.back[k] * dd + right[k] * X + up[k] * Y2); SS = hh / s.h * 2 * dd * tn / 10 }
   gl.viewport(0, 0, cv.width, cv.height)
-  const paint = (th) => { TH = th; gl.clearColor(...TH.ink, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-  const base = (P2) => { const u = P2.u; gl.uniformMatrix4fv(u.u_m, false, M); gl.uniform3f(u.u_eye, ...eye); gl.uniform2f(u.u_fog, ...fog); if (u.u_px) gl.uniform2f(u.u_px, cv.width / 2, cv.height / 2); if (u.u_w) gl.uniform1f(u.u_w, .62 * s.dpr); if (u.u_ink) gl.uniform3f(u.u_ink, ...TH.ink); if (u.u_ln) gl.uniform3f(u.u_ln, ...TH.ln); if (u.u_wn) gl.uniform3f(u.u_wn, ...TH.wn); if (u.u_pn) gl.uniform3f(u.u_pn, ...TH.pn); if (u.u_g) gl.uniform4fv(u.u_g, ug); return u }
-  const sa = SHAPE[i], sb = f > 0 ? SHAPE[j] : sa, paper = sa || sb, pu = (u) => { gl.uniform1f(u.u_t, REDUCE ? 20 : T); gl.uniform1f(u.u_mix, f > 0 ? map(f, .04, .96) : 1); gl.uniform1i(u.u_a, sa); gl.uniform1i(u.u_b, sb); gl.uniform1f(u.u_sel, sel); gl.uniform1f(u.u_pull, pull); gl.uniform1f(u.u_spread, 1); gl.uniform3f(u.u_off, -20, 6, 66); gl.uniform3f(u.u_sp, ...SP); gl.uniform1f(u.u_ss, SS); gl.uniform1f(u.u_dm, TH === DAY ? .18 : .62); if (u.u_flow) gl.uniform1f(u.u_flow, (REDUCE ? 0 : T * .011) + hk(RO.link) * .3) }
-  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5); let u = (bind(bF, PF), base(PF)); gl.uniform1f(u.u_al, city); gl.drawArrays(gl.TRIANGLES, 0, nF)
+  const base = (P2, W = VC) => { const u = P2.u; gl.uniformMatrix4fv(u.u_m, false, W.M); gl.uniform3f(u.u_eye, ...W.eye); gl.uniform2f(u.u_fog, ...fog); if (u.u_px) gl.uniform2f(u.u_px, cv.width / 2, cv.height / 2); if (u.u_w) gl.uniform1f(u.u_w, .62 * s.dpr); if (u.u_ink) gl.uniform3f(u.u_ink, ...TH.ink); if (u.u_ln) gl.uniform3f(u.u_ln, ...TH.ln); if (u.u_wn) gl.uniform3f(u.u_wn, ...TH.wn); if (u.u_pn) gl.uniform3f(u.u_pn, ...TH.pn); if (u.u_g) gl.uniform4fv(u.u_g, ug); return u }
+  const drawWord = (th) => { TH = th; const VW = view(cw); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5); const lvl = eio(map(T, .25, 2.7)), sw = REDUCE ? -9999 : -WD.w * .9 + ((Math.max(0, T - 2.2) * 150) % (WD.w * 2.4)), wu = (u, m) => { gl.uniform1f(u.u_mir, m); gl.uniform1f(u.u_lv, lvl); gl.uniform1f(u.u_sw, sw); gl.uniform1f(u.u_k, 1); gl.uniform2f(u.u_fog, cw[3] * 1.2 + 200, cw[3] * 1.6 + 700); gl.uniform2f(u.u_sz, WD.w, WD.h); if (u.u_lamp) gl.uniform3f(u.u_lamp, ...TH.lamp); if (u.u_w) gl.uniform1f(u.u_w, .7 * s.dpr) }
+    for (const m of [-1, 1]) { bind(bWF, WPF); wu(base(WPF, VW), m); gl.drawArrays(gl.TRIANGLES, 0, nWF); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false); bind(bWL, WPL); wu(base(WPL, VW), m); gl.drawArrays(gl.TRIANGLES, 0, nWL); gl.depthMask(true); gl.enable(gl.POLYGON_OFFSET_FILL) } }
+  const paint = (th, over) => { TH = th; gl.clearColor(...TH.ink, 1); gl.clear(over ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+  const sa = SHAPE[i], sb = f > 0 ? SHAPE[j] : sa, paper = sa || sb, pu = (u) => { gl.uniform1f(u.u_t, REDUCE ? 20 : T); gl.uniform1f(u.u_mix, f > 0 ? map(f, .04, .96) : 1); gl.uniform1i(u.u_a, sa); gl.uniform1i(u.u_b, sb); gl.uniform1f(u.u_sel, sel); gl.uniform1f(u.u_pull, pull); gl.uniform1f(u.u_spread, 1); gl.uniform3f(u.u_off, -20, 6, 66); gl.uniform3f(u.u_sp, ...SP); gl.uniform1f(u.u_ss, SS); gl.uniform1f(u.u_dm, TH === DAY ? .18 : .62); if (u.u_flow) gl.uniform1f(u.u_flow, REDUCE ? 0 : T * .03) }
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5); let u = (bind(bF, PF), base(PF)); gl.uniform1f(u.u_al, city); if (!(nFL || WD || MR) || i || city > .01) gl.drawArrays(gl.TRIANGLES, 0, nF)
+  if (fa && MR) MR.draw({ T, TH, s, base, fa, f, h })
+  if (fa && nFF) { bind(bFF, PF); u = base(PF); gl.uniform4fv(u.u_g, ug2); gl.uniform1f(u.u_al, fa); gl.drawArrays(gl.TRIANGLES, 0, nFF) }
   if (paper) { bind(bP, QF); pu(base(QF)); gl.drawArrays(gl.TRIANGLES, 0, nP) } gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false)
   bind(bL, PL); u = base(PL); gl.uniform3f(u.u_r, ...right); gl.uniform3f(u.u_up, ...up); gl.uniform1f(u.u_draw, REDUCE ? 9 : T * .5); gl.uniform1f(u.u_al, city); if (city > .01) gl.drawArrays(gl.TRIANGLES, 0, nL)
+  if (fa && nFL) { gl.uniform4fv(u.u_g, ug2); gl.uniform1f(u.u_al, fa); bind(bFL, PL); gl.drawArrays(gl.TRIANGLES, 0, nFL); if (bFM) { gl.uniform3f(u.u_ln, ...TH.lamp); gl.uniform1f(u.u_w, 1.5 * s.dpr); bind(bFM, PL); gl.drawArrays(gl.TRIANGLES, 0, nFM); gl.uniform3f(u.u_ln, ...TH.ln); gl.uniform1f(u.u_w, .62 * s.dpr) } }
   const ro = mix(ROAD); if (ro > .01) { bind(bR, PL); gl.uniform4fv(u.u_g, new Float32Array(NG * 4).map((_, k) => (k % 4 === 3 ? 1 : 0))); gl.uniform1f(u.u_al, ro); gl.drawArrays(gl.TRIANGLES, 0, nR) }
   if (paper) { bind(bQ, QL); u = base(QL); pu(u); gl.uniform1f(u.u_scan, scan); gl.uniform1f(u.u_al, 1); gl.uniform3f(u.u_lamp, ...TH.lamp); gl.drawArrays(gl.TRIANGLES, 0, nQ) } gl.depthMask(true) }
-  if (yb >= s.h) paint(NIGHT); else if (yb <= 0) paint(DAY); else { const cut = Math.round(yb * s.dpr); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, cv.height - cut, cv.width, cut); paint(NIGHT); gl.scissor(0, 0, cv.width, cv.height - cut); paint(DAY); gl.disable(gl.SCISSOR_TEST) }
+  if (cw && LITE) { gl.clearColor(...DAY.ink, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); drawWord(DAYW); paint(DAY, 1) }
+  else if (cw) { const cut = Math.min(cv.height, Math.round(yb * s.dpr)); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, cv.height - cut, cv.width, cut); gl.clearColor(...NIGHT.ink, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); drawWord(NIGHT); if (cut < cv.height) { gl.scissor(0, 0, cv.width, cv.height - cut); paint(DAY) } gl.disable(gl.SCISSOR_TEST) }
+  else if (LITE) paint(DAY); else if (yb >= s.h) paint(NIGHT); else if (yb <= 0) paint(DAY); else { const cut = Math.round(yb * s.dpr); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, cv.height - cut, cv.width, cut); paint(NIGHT); gl.scissor(0, 0, cv.width, cv.height - cut); paint(DAY); gl.disable(gl.SCISSOR_TEST) }
   /* 머리줄: 지금 보는 곳에 밑줄 */
   const nc = +(secs[f > .6 ? j : i].dataset.nav || 0); if (nc !== navAt) { navAt = nc; NAV.forEach((a) => a.classList.toggle('now', +a.dataset.ch === nc)) }
   /* 글과 그 뒤의 어두운 막은 장면과 함께 나타나고 사라진다 */
-  secs.forEach((_, k) => { const o = k === i ? 1 - (k ? map(f, .05, .4) : map(f, .04, .27)) : k === i + 1 ? map(f, .58, .92) : 0; if (scrim[k].o !== o) { scrim[k].o = o; scrim[k].style.opacity = inner[k].style.opacity = o; inner[k].style.visibility = o ? '' : 'hidden' } })
+  secs.forEach((_, k) => { const o = WD && !k ? (yb > 0 ? 1 : 0) : k === i ? 1 - (k ? map(f, .05, .4) : map(f, .04, .27)) : k === i + 1 ? (k === LAST && !LTB[i] ? map(f, .84, .98) : map(f, .58, .92)) : 0; if (scrim[k].o !== o) { scrim[k].o = o; scrim[k].style.opacity = (k === RO.find && FD ? TXF ||= $('.tx', inner[k]) : inner[k]).style.opacity = o; /* 자료 찾기의 채팅창과 서류는 흐려지지 않고 그대로 지나간다 */ if (k !== RO.find) inner[k].style.visibility = o ? '' : 'hidden' } })
   /* 이름표와 지시선 */
-  const hit = (k) => (f > 0 ? (i === k && f < .12) || (j === k && f > .9) : i === k)
+  const hit = (k) => (i === k && EDGE[0] < .12) || (f > 0 && j === k && EDGE[1] < .1)
   TAGS.forEach((t, k) => { const z = t[6]; let on = hit(t[0]) && (z !== 'sel' || sel > .9) && (z !== 'st' || pull > .6); if (!on && !tagEl[k].classList.contains('show')) return
     const [x, y, w] = proj(z === 'sel' ? (small ? [SP[0] - 2.4 * SS, SP[1] - 5 * SS, SP[2]] : [SP[0] - 3.5 * SS, SP[1] + SS, SP[2]]) : t[1]()), bw = tagEl[k].offsetWidth, bh = tagEl[k].offsetHeight, kf = small ? .45 : Math.min(1.15, s.h / 900)
     if (z === 'yr') { on = on && w > 70 && w < 420; const sc = clamp(210 / w, .6, 1.9); tagEl[k].classList.toggle('show', on); tagEl[k].style.transform = `translate(${x - bw / 2}px,${y - bh / 2 - 13 * sc}px) scale(${sc})`; return }
@@ -391,3 +506,5 @@ const st = stage(cv, (s) => {
   /* 서류 더미를 잇는 선은 장충 AI 쪽(법·규약·서류 대조)에서만. 회사 소개의 과거 장면은 모으기만 한다 */ const lp = RO.check < 0 || secs[RO.check].dataset.tag ? 0 : REDUCE ? (pull > .5 ? 1 : 0) : map(pC, .56, .8) * stay(RO.check), LP = PL3.map((id, q) => proj([(q - 1) * 50, .4 + (id - [0, 190, 290][q]) * .62, 27])); links.forEach((l, q) => { l.style.strokeDashoffset = 1 - lp; const a = LP[q], b = LP[q + 1], mxx = (a[0] + b[0]) / 2; l.setAttribute('points', `${a[0]},${a[1]} ${mxx},${a[1]} ${mxx},${b[1]} ${b[0]},${b[1]}`); l.style.opacity = hit(RO.check) ? 1 : 0 })
   if (yrEl && only(RO.year) > .3) yrEl.textContent = 2027 + Math.round(clamp((i === RO.year ? h : i > RO.year ? 1 : 0) * 39, 0, 39))
 }, { gl: true })
+
+}
