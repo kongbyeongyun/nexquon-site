@@ -130,11 +130,12 @@ const FX = {
   name(p, el) { const d = $$('.nm', el), q = [2, 0, 1].map((i) => map(p, .06 + i * .27, .3 + i * .27)); /* 과거(QU) → 현재(ON) → 미래(NEX) 차례로 켜진다 */ d.forEach((e, i) => { set($('b', e), '--q', q[i]); const x = $('.ds', e); x.style.opacity = map(q[i], .35, .9); x.style.transform = `translateY(${(1 - map(q[i], .35, .9)) * 22}px)` }); $$('.thr', el).forEach((e) => set(e, '--p', map(p, .06, .84))) },
   link(p, el) { set(el, '--p', map(p, .06, .7)); $$('.era3>div', el).forEach((e, i) => { const o = map(p, .04 + i * .25, .16 + i * .25); e.style.opacity = o; e.style.transform = `translateY(${(1 - eo(o)) * 26}px)` }) },
   trust(p, el) {
-    const D = (el.d ||= { r: $$('.tr', el), arc: $$('.arc', el), y8: $$('.y8', el), sq: $$('.sq', el), yr: $$('.sq+text', el), hop: $('.hop', el), sg: $$('.sg', el), big: $('.big', el), dc: $$('.dc', el) })
-    const q = [0, 1, 2].map((i) => map(p, .04 + i * .3, .31 + i * .3)); D.r.forEach((e, i) => { set(e, '--f', q[i]); e.classList.toggle('on', q[i] > 0) })
-    /* 1: 점이 8년씩 건너뛰며 공사 자리를 찍는다 */
-    const t = map(q[0], .08, .92) * 3, k = Math.min(2, Math.floor(t)), u = eio(t - k), x0 = 89.2 + k * 138.4; D.arc.forEach((e, i) => { const o = eio(clamp(t - i)); e.style.strokeDashoffset = 1 - o; D.y8[i].style.opacity = map(o, .45, .7) })
-    D.sq.forEach((e, i) => { const o = eo(i ? map(t, i - .12, i) : map(q[0], .02, .08)); e.style.transform = `scale(${o})`; D.yr[i].style.opacity = o }); D.hop.setAttribute('cx', x0 + 138.4 * u); D.hop.setAttribute('cy', lerp(100, 58, 4 * u * (1 - u))); D.hop.style.opacity = q[0] > .08 && t < 3 ? 1 : 0
+    const D = (el.d ||= { r: $$('.tr', el), dr: $('.dr', el), ul: $('.dr ul', el), li: $$('.dr li', el), am: $('.am', el), ln: $$('.am>div', el), sg: $$('.sg', el), big: $('.big', el), dc: $$('.dc', el) })
+    const q = [map(p, .02, .5), map(p, .52, .74), map(p, .74, .96)]; D.r.forEach((e, i) => { set(e, '--f', q[i]); e.classList.toggle('on', !i || q[i] > 0) })
+    /* 1: 법령 이름이 차례로 지나가다 바뀐 법에서 멈추고, 바뀐 내용이 이어져 나온다 */
+    const at = +D.dr.dataset.at, go = eio(map(q[0], 0, .6)), hit = go > .996, h = D.li[0].getBoundingClientRect().height; D.ul.style.transform = `translateY(${-lerp(3, at, go) * h}px)`
+    if (D.hit !== hit) { D.hit = hit; D.li[at].classList.toggle('hit', hit); D.dr.classList.toggle('hit', hit) }
+    set(el, '--ln', map(q[0], .62, .72)); set(el, '--am', eo(map(q[0], .66, .78))); D.ln.forEach((e, i) => set(e, '--o', eo(map(q[0], .72 + i * .06, .82 + i * .06)))); set(el, '--ok', eo(map(q[0], .9, 1)))
     /* 2: 막대가 하나씩 차며 합계가 오른다 */
     const n = map(q[1], .08, .9) * D.sg.length; let sum = 0; D.sg.forEach((e, i) => { const o = clamp(n - i); sum += e.dataset.v * o; e.style.transform = `scaleX(${o})` }); sum = Math.round(sum / 100) * 100; const a = Math.floor(sum / 10000), b = sum % 10000; const tx = (a ? a + '억 ' : '') + (b ? b.toLocaleString() + '만 ' : '') + '원'; if (D.tx !== tx) D.big.textContent = D.tx = tx; D.big.style.opacity = map(q[1], .04, .1)
     /* 3: 서류 네 장이 차례로 그려진다 */
