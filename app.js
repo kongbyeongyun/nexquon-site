@@ -129,6 +129,18 @@ const FX = {
   },
   name(p, el) { const d = $$('.nm', el), q = [2, 0, 1].map((i) => map(p, .06 + i * .27, .3 + i * .27)); /* 과거(QU) → 현재(ON) → 미래(NEX) 차례로 켜진다 */ d.forEach((e, i) => { set($('b', e), '--q', q[i]); const x = $('.ds', e); x.style.opacity = map(q[i], .35, .9); x.style.transform = `translateY(${(1 - map(q[i], .35, .9)) * 22}px)` }); $$('.thr', el).forEach((e) => set(e, '--p', map(p, .06, .84))) },
   link(p, el) { set(el, '--p', map(p, .06, .7)); $$('.era3>div', el).forEach((e, i) => { const o = map(p, .04 + i * .25, .16 + i * .25); e.style.opacity = o; e.style.transform = `translateY(${(1 - eo(o)) * 26}px)` }) },
+  trust(p, el) {
+    const D = (el.d ||= { r: $$('.tr', el), arc: $$('.arc', el), y8: $$('.y8', el), sq: $$('.sq', el), yr: $$('.sq+text', el), hop: $('.hop', el), sg: $$('.sg', el), big: $('.big', el), dc: $$('.dc', el) })
+    const q = [0, 1, 2].map((i) => map(p, .04 + i * .3, .31 + i * .3)); D.r.forEach((e, i) => { set(e, '--f', q[i]); e.classList.toggle('on', q[i] > 0) })
+    /* 1: 점이 8년씩 건너뛰며 공사 자리를 찍는다 */
+    const t = map(q[0], .08, .92) * 3, k = Math.min(2, Math.floor(t)), u = eio(t - k), x0 = 89.2 + k * 138.4; D.arc.forEach((e, i) => { const o = eio(clamp(t - i)); e.style.strokeDashoffset = 1 - o; D.y8[i].style.opacity = map(o, .45, .7) })
+    D.sq.forEach((e, i) => { const o = eo(i ? map(t, i - .12, i) : map(q[0], .02, .08)); e.style.transform = `scale(${o})`; D.yr[i].style.opacity = o }); D.hop.setAttribute('cx', x0 + 138.4 * u); D.hop.setAttribute('cy', lerp(100, 58, 4 * u * (1 - u))); D.hop.style.opacity = q[0] > .08 && t < 3 ? 1 : 0
+    /* 2: 막대가 하나씩 차며 합계가 오른다 */
+    const n = map(q[1], .08, .9) * D.sg.length; let sum = 0; D.sg.forEach((e, i) => { const o = clamp(n - i); sum += e.dataset.v * o; e.style.transform = `scaleX(${o})` }); sum = Math.round(sum / 100) * 100; const a = Math.floor(sum / 10000), b = sum % 10000; const tx = (a ? a + '억 ' : '') + (b ? b.toLocaleString() + '만 ' : '') + '원'; if (D.tx !== tx) D.big.textContent = D.tx = tx; D.big.style.opacity = map(q[1], .04, .1)
+    /* 3: 서류 네 장이 차례로 그려진다 */
+    D.dc.forEach((e, i) => { const o = map(q[2], .04 + i * .17, .4 + i * .17); [...e.children].forEach((c, j) => { const w = map(o, j ? .3 + j * .09 : 0, j ? .6 + j * .09 : .55); if (c.tagName === 'circle') { c.style.transform = `scale(${eo(w)})`; c.style.opacity = w } else c.style.strokeDashoffset = 1 - w }) })
+  },
+  svc(p, el) { const k = eio(map(p, .16, .66)); set(el, '--k', k); $$('.cdx', el).forEach((e, i) => { set(e, '--g', map(p, .42 + i * .12, .84 + i * .1)) }) },
   demo(p, el) {
     const D = (el.d ||= { pan: $('.pan', el), sc: $('.sc', el), li: $$('.stp li', el), fl: $('.fl', el), r: $$('.tbx .t', el), th: $('.tbx', el), scan: $('.scan', el), brs: $('.brs', el), b: $$('.brs i.bs', el), ck: $('.ck', el), l0: $('.l0', el), l2: $('.l2', el), sb: $('.sb', el), tx: $('.sb span', el), ap: $('.ap', el), ok: $('.ap span+span', el), yy: $$('.yy em', el), sh: $$('.sh', el), pdf: $('.pdf', el) })
     const small = innerWidth <= 900, W = small ? 460 : 960, H = small ? 700 : 660; set(D.sc, '--s', Math.min(D.pan.clientWidth / W, D.pan.clientHeight / H))
@@ -159,6 +171,11 @@ const tick = (n) => { requestAnimationFrame(tick); const dt = clamp((n - lt) / 1
     ER.classList.toggle('show', first[0] < vh * .5 && EL.getBoundingClientRect().bottom > vh * .5); $$('b', ER).forEach((b, i) => { b.classList.toggle('on', all || i === c); b.classList.toggle('past', i < c) }); $$('i', ER).forEach((l, i) => set(l, '--e', map(first[i + 1], vh * 1.3, vh * .5))) }
   let k = 0; NS.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) k = i }); NV.forEach((a, i) => a.classList.toggle('now', i === k)) }
 requestAnimationFrame(tick)
+
+/* 회사명처럼 첫 화면으로 가는 단추는 지나온 장면을 되감지 않고 첫 화면을 바로 보인다 */
+const plain = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+$$('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); const cl = document.documentElement.classList; cl.add('cut'); setTimeout(() => cl.toggle('cut', false), 400); document.body.classList.toggle('day', false); scrollTo({ top: 0, behavior: 'instant' }); scr.raw = scr.v = 0; window.VT = 1; try { history.replaceState(null, '', location.pathname + location.search) } catch {} }))
+if (document.body.classList.contains('jc')) $$('.top .brand,.top nav a:first-child').forEach((a) => a.addEventListener('click', (e) => { if (plain(e)) try { sessionStorage.home = '1' } catch {} }))
 
 const D = Math.PI / 180, LN = [], FC = [], RD = [], R = rng(11)
 /* ---------- 모으기: 선(굵기가 일정한 띠)과 면 ---------- */
@@ -327,7 +344,7 @@ const NIGHT = { ink: [.0784, .1098, .1804], ln: [.86, .91, 1], wn: [.62, .74, 1]
 let TH = NIGHT; let mx = 0, my = 0, sel = 0, pull = 0
 const st = stage(cv, (s) => {
   const yb = secs[0].getBoundingClientRect().bottom, split = yb > 0 && yb < s.h; scrim.forEach((e, k) => { const c = !split ? '' : k ? `inset(${yb}px 0 0 0)` : `inset(0 0 calc(100% - ${yb}px) 0)`; if (e.c !== c) e.style.clipPath = e.c = c })
-  scr.upd(s.dt, 6); const hid = !!(window.covered && covered()); if (hid !== wasHid) document.body.classList.toggle('cov', wasHid = hid); if (hid) return; const T = REDUCE ? 99 : s.t, small = s.w < 900, [i, f, h] = where(), j = Math.min(i + 1, LAST), e = smooth(map(f, .06, .94)), mix = (A) => lerp(A[i], A[j], e)
+  scr.upd(s.dt, 6); const hid = !!(window.covered && covered()); if (hid !== wasHid) document.body.classList.toggle('cov', wasHid = hid); if (hid) return; const T = REDUCE ? 99 : s.t + (window.VT ? 9 : 0) /* 회사 소개에서 창이 커지며 넘어온 경우 건물이 선 채로 시작 */, small = s.w < 900, [i, f, h] = where(), j = Math.min(i + 1, LAST), e = smooth(map(f, .06, .94)), mix = (A) => lerp(A[i], A[j], e)
   const ca = cam(i, h), cb = f > 0 ? cam(j, 0) : ca, c = ca.map((v, k) => lerp(v, cb[k], e)), only = (k) => (f > 0 ? (i === k ? 1 - e : j === k ? e : 0) : i === k ? 1 : 0)
   const intro = smooth(map(T, .4, 3.6)); if (i === 0) { c[3] *= lerp(1.5, 1, intro); c[4] = lerp(62, c[4], Math.max(intro, e)); c[5] += lerp(-40, 0, intro) }
   mx = lerp(mx, mouse.x - .5, 1 - Math.exp(-3 * s.dt)); my = lerp(my, mouse.y - .5, 1 - Math.exp(-3 * s.dt)); const calm = 1 - only(RO.year) * .7 - only(RO.find) * .5
