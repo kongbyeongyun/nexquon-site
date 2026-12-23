@@ -399,7 +399,7 @@ const CAM = {
 if (MR) CAM[FRONT] = MR.cam
 const secs = $$('.sec'), SC = secs.map((s) => s.dataset.sc), LAST = secs.length - 1, role = (n) => SC.indexOf(n)
 const RO = { bldg: role('bldg'), find: role('find'), check: role('check'), year: role('year'), jc: role('jc'), link: role('link') }, word = (n, at, d) => { const s = secs[role(n)]; return ((s && s.dataset[at]) || d).split('|') }
-const WC = word('check', 'tag', '법령과 지침|우리 단지 관리규약|우리 단지 서류')
+const WC = word('check', 'tag', '공동주택관리법|시행령과 시행규칙|우리 단지 서류')
 const col = (q) => SC.map((n) => PRE[n][q]), OPEN = col(0), RISE = col(1), CITY = col(2), ROAD = col(3), SHAPE = col(4)
 const cam = (i, h) => { const a = innerWidth / innerHeight; return CAM[SC[i]](a < 1, Math.max(1, 1.9 / a), h, a) }
 const inner = secs.map((s) => s.firstElementChild), scrim = secs.map((s) => { const d = document.createElement('div'); d.className = 'scrim ' + s.className.replace('sec', ''); document.body.append(d); return d })
