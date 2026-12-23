@@ -211,6 +211,7 @@ html{scroll-padding-top:0}body{font-variant-numeric:tabular-nums}.top{background
 .thr s{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--mint);left:calc(var(--p,0)*100%);box-shadow:0 0 0 7px rgba(60,194,174,.2)}
 .name2 h3{font-weight:500;margin-top:24px;color:var(--dim)}.name2 h3 em{font-style:normal;font-weight:600;font-size:clamp(24px,1.9vw,36px);color:var(--mint);margin-right:10px;letter-spacing:-.03em}.name2 p{color:var(--mist);font-size:clamp(16px,1vw,19px);margin-top:6px;max-width:19em}
 .name2{display:grid;margin-top:0}
+.name2 .m2{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);max-width:19em}.name2 .m2 strong{font-weight:600;color:var(--white)}
 /* 장충 AI 시연 */
 .demo{height:520vh}
 .demo .pin{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,4vw,80px);align-items:center;align-content:center;padding-bottom:0}
@@ -250,8 +251,9 @@ footer{position:relative;z-index:3;background:var(--ink-0);color:var(--dim);font
 .demo .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px;align-content:stretch;align-items:stretch;padding-top:74px;padding-bottom:18px}.demo h2{font-size:34px}.demo .kick{font-size:16px;margin-bottom:0}.stp{margin-top:10px;display:block;position:relative;min-height:112px}.stp li{position:absolute;inset:0 0 auto 0;opacity:0;padding-left:18px}.stp li.on{opacity:1}.stp p{font-size:16px}.pan{height:auto;min-height:0}
 .sc{width:460px;height:700px;margin:-350px 0 0 -230px}.fl{left:16px;top:14px}.tbx{left:16px;top:86px;width:428px;font-size:15.5px}.tbx div{padding:0 14px;height:42px;grid-template-columns:1.5fr .7fr .85fr 1.25fr}.tbx div:first-child{height:36px;font-size:13.5px}.scan{left:16px;width:428px}.brs{left:60px;top:350px;height:210px}.brs p{display:none}.sb{right:16px;top:578px;font-size:19px;padding:13px 20px;min-height:52px}.ap{right:16px;top:642px}.sh{left:120px;top:150px;width:220px;height:310px;padding:22px 20px}.sh b{font-size:17px}.pdf{top:560px;font-size:19px}
 .nx{grid-template-columns:1fr;gap:16px}.nx .cd{padding:26px 24px}.name{display:block}.end .row{top:92px}footer .e{margin-left:0}
-.nm{margin-top:14px}.name b{font-size:min(22vw,13vh)}.name2{display:block}.name2 h3{margin-top:4px}.thr{display:none}}
+.namesec h2{font-size:min(6.9vw,30px)}.name{margin-top:clamp(4px,2vh,22px)}.nm{margin-top:clamp(8px,2vh,20px)}.name b{font-size:min(19vw,9vh)}.name2{display:block}.name2 h3{margin-top:2px}.name2 h3 em{font-size:22px}.name2 p{font-size:15px;line-height:1.45;margin-top:2px;max-width:none}.name2 .m2{margin-top:5px;padding-top:0;border-top:0;max-width:none}.thr{display:none}}
 
+@media (max-width:900px) and (max-height:730px){.nm{margin-top:5px}.name b{font-size:7.6vh}.name2 h3 em{font-size:20px}.name2 p{font-size:14.5px;line-height:1.42}.name2 .m2{margin-top:3px}}
 /* 믿고 맡길 수 있는 이유(회사 소개) */
 .trsec{height:330vh}.trsec .pin{justify-content:center;padding-top:88px;padding-bottom:20px}.trs{margin-top:clamp(18px,4vh,44px)}
 .tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.74fr) minmax(0,1.12fr);gap:clamp(24px,3vw,62px);align-items:center;height:clamp(150px,23.5vh,250px);border-top:2px solid var(--hair);opacity:.26;transition:opacity .45s}.tr.on{opacity:1}
