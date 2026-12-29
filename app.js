@@ -61,7 +61,6 @@ function stage(cv, draw, opt = {}) {
   fit()
   addEventListener('resize', fit)
   let last = performance.now()
-  const t0 = last
   let vis = true
   new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(cv)
   const loop = (n) => {
@@ -71,7 +70,7 @@ function stage(cv, draw, opt = {}) {
       return
     }
     st.dt = clamp((n - last) / 1000, 0, 0.05)
-    st.t = Math.max(0, (n - t0) / 1000)
+    st.t += clamp((n - last) / 1000, 0, 0.25) /* 보고 있는 동안만 쌓는다. 연 뒤 지난 시간으로 세면 며칠 뒤 숫자가 커져 그림이 끊긴다 */
     last = n
     if (c) c.setTransform(st.dpr, 0, 0, st.dpr, 0, 0)
     draw(st)
@@ -197,10 +196,12 @@ const tick = (n) => { requestAnimationFrame(tick); const dt = clamp((n - lt) / 1
   let k = 0; NS.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * .45) k = i }); NV.forEach((a, i) => a.classList.toggle('now', i === k)) }
 requestAnimationFrame(tick)
 
-/* 회사명처럼 첫 화면으로 가는 단추는 지나온 장면을 되감지 않고 첫 화면을 바로 보인다 */
+/* 첫 화면으로 가는 메뉴는 지나온 장면을 되감지 않고 첫 화면을 바로 보인다. 회사명은 페이지를 새로 연 것처럼 처음부터 다시 시작한다(12/29 사용자) */
 const plain = (e) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-$$('a[href="#top"]').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); const cl = document.documentElement.classList; cl.add('cut'); setTimeout(() => cl.toggle('cut', false), 400); document.body.classList.toggle('day', LITE); scrollTo({ top: 0, behavior: 'instant' }); scr.raw = scr.v = 0; window.VT = 1; try { history.replaceState(null, '', location.pathname + location.search) } catch {} }))
-if (document.body.classList.contains('jc')) $$('.top .brand,.top nav a:first-child').forEach((a) => a.addEventListener('click', (e) => { if (plain(e)) try { sessionStorage.home = '1' } catch {} }))
+const again = () => { try { sessionStorage.home = '2' } catch {} }
+$$('a[href="#top"]:not(.brand)').forEach((a) => a.addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); const cl = document.documentElement.classList; cl.add('cut'); setTimeout(() => cl.toggle('cut', false), 400); document.body.classList.toggle('day', LITE); scrollTo({ top: 0, behavior: 'instant' }); scr.raw = scr.v = 0; window.VT = 1; try { history.replaceState(null, '', location.pathname + location.search) } catch {} }))
+if (document.body.classList.contains('jc')) { $('.top nav a:first-child').addEventListener('click', (e) => { if (plain(e)) try { sessionStorage.home = '1' } catch {} }); $('.top .brand').addEventListener('click', (e) => { if (plain(e)) again() }) }
+else $('.top .brand').addEventListener('click', (e) => { if (!plain(e)) return; e.preventDefault(); again(); location.replace(location.pathname + location.search) })
 /* 마지막 화면은 바닥 정보까지 합쳐 꼭 한 화면으로 끝난다 */
 { const ft = $('footer'), fit = () => document.documentElement.style.setProperty('--fh', ft.offsetHeight + 'px'); new ResizeObserver(fit).observe(ft); fit() }
 
@@ -479,7 +480,7 @@ const st = stage(cv, (s) => {
   const drawWord = (th) => { TH = th; const VW = view(cw); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5); const lvl = eio(map(T, .25, 2.7)), sw = REDUCE ? -9999 : -WD.w * .9 + ((Math.max(0, T - 2.2) * 150) % (WD.w * 2.4)), wu = (u, m) => { gl.uniform1f(u.u_mir, m); gl.uniform1f(u.u_lv, lvl); gl.uniform1f(u.u_sw, sw); gl.uniform1f(u.u_k, 1); gl.uniform2f(u.u_fog, cw[3] * 1.2 + 200, cw[3] * 1.6 + 700); gl.uniform2f(u.u_sz, WD.w, WD.h); if (u.u_lamp) gl.uniform3f(u.u_lamp, ...TH.lamp); if (u.u_w) gl.uniform1f(u.u_w, .7 * s.dpr) }
     for (const m of [-1, 1]) { bind(bWF, WPF); wu(base(WPF, VW), m); gl.drawArrays(gl.TRIANGLES, 0, nWF); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false); bind(bWL, WPL); wu(base(WPL, VW), m); gl.drawArrays(gl.TRIANGLES, 0, nWL); gl.depthMask(true); gl.enable(gl.POLYGON_OFFSET_FILL) } }
   const paint = (th, over) => { TH = th; gl.clearColor(...TH.ink, 1); gl.clear(over ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-  const sa = SHAPE[i], sb = f > 0 ? SHAPE[j] : sa, paper = sa || sb, pu = (u) => { gl.uniform1f(u.u_t, REDUCE ? 20 : T); gl.uniform1f(u.u_mix, f > 0 ? map(f, .04, .96) : 1); gl.uniform1i(u.u_a, sa); gl.uniform1i(u.u_b, sb); gl.uniform1f(u.u_sel, sel); gl.uniform1f(u.u_pull, pull); gl.uniform1f(u.u_spread, 1); gl.uniform3f(u.u_off, -20, 6, 66); gl.uniform3f(u.u_sp, ...SP); gl.uniform1f(u.u_ss, SS); gl.uniform1f(u.u_dm, TH === DAY ? .18 : .62); if (u.u_flow) gl.uniform1f(u.u_flow, REDUCE ? 0 : T * .03) }
+  const sa = SHAPE[i], sb = f > 0 ? SHAPE[j] : sa, paper = sa || sb, pu = (u) => { gl.uniform1f(u.u_t, REDUCE ? 20 : T); gl.uniform1f(u.u_mix, f > 0 ? map(f, .04, .96) : 1); gl.uniform1i(u.u_a, sa); gl.uniform1i(u.u_b, sb); gl.uniform1f(u.u_sel, sel); gl.uniform1f(u.u_pull, pull); gl.uniform1f(u.u_spread, 1); gl.uniform3f(u.u_off, -20, 6, 66); gl.uniform3f(u.u_sp, ...SP); gl.uniform1f(u.u_ss, SS); gl.uniform1f(u.u_dm, TH === DAY ? .18 : .62); if (u.u_flow) gl.uniform1f(u.u_flow, REDUCE ? 0 : (T * .03) % 1) }
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1.5); let u = (bind(bF, PF), base(PF)); gl.uniform1f(u.u_al, city); if (!(nFL || WD || MR) || i || city > .01) gl.drawArrays(gl.TRIANGLES, 0, nF)
   if (fa && MR) MR.draw({ T, TH, s, base, fa, f, h })
   if (fa && nFF) { bind(bFF, PF); u = base(PF); gl.uniform4fv(u.u_g, ug2); gl.uniform1f(u.u_al, fa); gl.drawArrays(gl.TRIANGLES, 0, nFF) }
@@ -506,5 +507,7 @@ const st = stage(cv, (s) => {
   /* 서류 더미를 잇는 선은 장충 AI 쪽(법·규약·서류 대조)에서만. 회사 소개의 과거 장면은 모으기만 한다 */ const lp = RO.check < 0 || secs[RO.check].dataset.tag ? 0 : REDUCE ? (pull > .5 ? 1 : 0) : map(pC, .56, .8) * stay(RO.check), LP = PL3.map((id, q) => proj([(q - 1) * 50, .4 + (id - [0, 190, 290][q]) * .62, 27])); links.forEach((l, q) => { l.style.strokeDashoffset = 1 - lp; const a = LP[q], b = LP[q + 1], mxx = (a[0] + b[0]) / 2; l.setAttribute('points', `${a[0]},${a[1]} ${mxx},${a[1]} ${mxx},${b[1]} ${b[0]},${b[1]}`); l.style.opacity = hit(RO.check) ? 1 : 0 })
   if (yrEl && only(RO.year) > .3) yrEl.textContent = 2027 + Math.round(clamp((i === RO.year ? h : i > RO.year ? 1 : 0) * 39, 0, 39))
 }, { gl: true })
+/* 첫 장면이 그려지기 전 빈 바탕이 검게 보이지 않게 첫 화면 바탕색을 먼저 칠해 둔다 */
+gl.clearColor(...(LITE ? DAY : NIGHT).ink, 1); gl.clear(gl.COLOR_BUFFER_BIT)
 
 }
