@@ -1,4 +1,4 @@
-/* 장충 AI 소개(2026-12-30): 움직임 없는 보통 페이지. 첫 화면 한마디 + 실제로 주고받는 카카오톡 모양. 색 = 로고 초록, 카카오톡 노랑은 소장님 말풍선과 문의 단추에만 */
+/* 장충 Master 소개(2026-12-30): 움직임 없는 보통 페이지. 첫 화면 한마디 + 실제로 주고받는 카카오톡 모양. 색 = 로고 초록, 카카오톡 노랑은 소장님 말풍선과 문의 단추에만 */
 :root{--g:#14443A;--gd:#0E332B;--y:#FEE500;--ink:#15201C;--tx:#43504B;--mu:#6C7974;--ln:#D6DEDA;--bg:#F2F5F4;--w:min(1640px,100% - clamp(40px,8vw,160px))}
 *{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:88px}
 body{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#fff;font-size:clamp(17px,1.02vw,20px);line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
@@ -11,7 +11,7 @@ h1,h2,h3{font-weight:750;letter-spacing:-.035em;line-height:1.24}h2{font-size:cl
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--g) 38%,rgba(20,68,58,.86) 52%,rgba(20,68,58,0) 66%);pointer-events:none}.hero .w{z-index:1}
 @media (prefers-reduced-motion:no-preference){.hero::after{animation:in .9s 1.5s both}.hero .say>*{animation:up .8s cubic-bezier(.2,.7,.2,1) both}.hero .say .k{animation-delay:1.8s}.hero .say h1{animation-delay:1.9s}.hero .say .s{animation-delay:2.3s}.hero .say .s2{animation-delay:2.4s}.hero .say .bt{animation-delay:2.55s}}
 @keyframes in{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(28px)}}
-.hero .k{font-size:clamp(20px,1.5vw,28px);font-weight:650;letter-spacing:-.01em}
+.hero .k{display:flex;flex-wrap:wrap;align-items:center;gap:6px clamp(16px,1.2vw,24px);font-size:clamp(19px,1.45vw,28px);font-weight:550;letter-spacing:-.015em;line-height:1.3}.hero .k b{font-size:clamp(33px,2.7vw,52px);font-weight:800;letter-spacing:-.03em}.hero .k span{padding-left:clamp(16px,1.2vw,24px);border-left:1.5px solid rgba(255,255,255,.4)}
 .hero h1{font-size:clamp(44px,6.05vw,120px);font-weight:800;line-height:1.16;letter-spacing:-.028em;margin-top:clamp(10px,1.6vh,20px);white-space:nowrap}
 .hero .s{font-size:clamp(20px,1.55vw,30px);font-weight:500;margin-top:clamp(18px,2.8vh,34px);letter-spacing:-.02em}
 .hero .s2{font-size:clamp(17px,1.08vw,21px);margin-top:8px;opacity:.82}
@@ -57,3 +57,4 @@ footer{padding:36px 0 44px;font-size:15.5px;color:var(--mu)}footer .w{display:fl
 /* 카카오톡의 긴 글: 셋째 줄이 흐려지고 '전체보기'가 붙는다(뒤에 부탁이 더 있다는 뜻) */
 .talk .long{max-width:84%;background:var(--y);border-radius:14px;overflow:hidden}.talk .me .long p{max-width:none;background:none;border-radius:0;padding:0;margin:9px 15px 0;height:4.5em;overflow:hidden;text-wrap:wrap;-webkit-mask-image:linear-gradient(#000 58%,transparent 98%);mask-image:linear-gradient(#000 58%,transparent 98%)}.talk .long span{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:9px 15px;border-top:1px solid rgba(23,21,10,.13);font-size:.88em;font-weight:600}.talk .long svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.7}
 @media (max-width:600px){.talk .me .long p{height:7.5em;-webkit-mask-image:linear-gradient(#000 72%,transparent 99%);mask-image:linear-gradient(#000 72%,transparent 99%)}}
+@media (max-width:900px){.hero .k{display:block}.hero .k b,.hero .k span{display:block}.hero .k b{font-size:29px}.hero .k span{padding:0;border:0;font-size:17px;opacity:.86}.hero h1{margin-top:24px}}

@@ -174,7 +174,7 @@ const FX = {
 }
 /* 저절로 움직이는 화면(12/22 사용자): 그 화면에 닿으면 스크롤과 상관없이 진행하고, 화면 밖으로 다 나가면 처음으로 돌아간다
    data-auto="초:진행,…"            닿은 뒤 몇 초에 어디까지 나아가는지. data-at = 위 끝이 화면의 어디까지 올라오면 시작하는지
-   data-steps="경계,경계"           스크롤은 몇째 단계인지만 고르고, 단계 안은 저절로 진행(장충 AI 시연) */
+   data-steps="경계,경계"           스크롤은 몇째 단계인지만 고르고, 단계 안은 저절로 진행(장충 Master 시연) */
 const STEP = [[0, .335, 2.6], [.345, .675, 3.4], [.685, 1, 2.2]]
 const along = (K, t) => { for (let i = 1; i < K.length; i++) if (t < K[i][0]) return lerp(K[i - 1][1], K[i][1], (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])); return K[K.length - 1][1] }
 const run = (o, r, dt, vh) => {
@@ -278,7 +278,7 @@ for (let i = 0; i < NP; i++) { const r = [R(), R(), R(), R()], y = yearOf[i], at
   for (const [x, y2] of [[-3.5, -5], [3.5, -5], [3.5, 5], [-3.5, -5], [3.5, 5], [-3.5, 5]]) PFC.push(x, y2, ...at) }
 let FRONT3 = null
 
-/* ---------- 회사 첫 화면 그림(장충 AI 의 단지와 다르게). hname: 회사 이름이 단지, hthree: 과거·현재·미래 세 터 ---------- */
+/* ---------- 회사 첫 화면 그림(장충 Master 의 단지와 다르게). hname: 회사 이름이 단지, hthree: 과거·현재·미래 세 터 ---------- */
 const FRONT = $('.sec').dataset.sc, TALL = innerWidth < innerHeight, FM = []
 const FL0 = LN.length, FC0 = FC.length
 const ground = (x0, x1, z0, z1, dp = -16, al = .9) => { const zz = Z4; quad([[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], zz, 1, 0, 0)
@@ -504,7 +504,7 @@ const st = stage(cv, (s) => {
     if (small && z === 'sel' && RO.find >= 0 && secs[RO.find].dataset.tag) on = false; if (small && t[0] === RO.bldg && (k % 2 || k > 3)) on = false; const dx = small && z === 'sel' ? 40 : t[4], dy = small && z === 'sel' ? 56 : t[5]; tagEl[k].classList.toggle('show', on); tagG[k].classList.toggle('show', on)
     const dir = dx < 0 ? -1 : 1, ex = clamp(x + dx * kf, dir < 0 ? bw + 14 : 12, dir < 0 ? s.w - 12 : s.w - bw - 16), ey = clamp(y + dy * kf, 84, s.h - bh - 16)
     tagG[k].firstChild.setAttribute('points', `${x},${y} ${ex},${ey} ${ex + dir * (bw + 4)},${ey}`); tagG[k].lastChild.setAttribute('cx', x); tagG[k].lastChild.setAttribute('cy', y); tagEl[k].style.transform = `translate(${dir < 0 ? ex - bw - 2 : ex + 2}px,${ey + 4}px)` })
-  /* 서류 더미를 잇는 선은 장충 AI 쪽(법·규약·서류 대조)에서만. 회사 소개의 과거 장면은 모으기만 한다 */ const lp = RO.check < 0 || secs[RO.check].dataset.tag ? 0 : REDUCE ? (pull > .5 ? 1 : 0) : map(pC, .56, .8) * stay(RO.check), LP = PL3.map((id, q) => proj([(q - 1) * 50, .4 + (id - [0, 190, 290][q]) * .62, 27])); links.forEach((l, q) => { l.style.strokeDashoffset = 1 - lp; const a = LP[q], b = LP[q + 1], mxx = (a[0] + b[0]) / 2; l.setAttribute('points', `${a[0]},${a[1]} ${mxx},${a[1]} ${mxx},${b[1]} ${b[0]},${b[1]}`); l.style.opacity = hit(RO.check) ? 1 : 0 })
+  /* 서류 더미를 잇는 선은 장충 Master 쪽(법·규약·서류 대조)에서만. 회사 소개의 과거 장면은 모으기만 한다 */ const lp = RO.check < 0 || secs[RO.check].dataset.tag ? 0 : REDUCE ? (pull > .5 ? 1 : 0) : map(pC, .56, .8) * stay(RO.check), LP = PL3.map((id, q) => proj([(q - 1) * 50, .4 + (id - [0, 190, 290][q]) * .62, 27])); links.forEach((l, q) => { l.style.strokeDashoffset = 1 - lp; const a = LP[q], b = LP[q + 1], mxx = (a[0] + b[0]) / 2; l.setAttribute('points', `${a[0]},${a[1]} ${mxx},${a[1]} ${mxx},${b[1]} ${b[0]},${b[1]}`); l.style.opacity = hit(RO.check) ? 1 : 0 })
   if (yrEl && only(RO.year) > .3) yrEl.textContent = 2027 + Math.round(clamp((i === RO.year ? h : i > RO.year ? 1 : 0) * 39, 0, 39))
 }, { gl: true })
 /* 첫 장면이 그려지기 전 빈 바탕이 검게 보이지 않게 첫 화면 바탕색을 먼저 칠해 둔다 */

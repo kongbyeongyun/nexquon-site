@@ -1,4 +1,4 @@
-/* NEXQUON 랜딩 공통 — 장충 AI 로그인 화면의 말(먹색 바탕·흰 선 도면·각진 칸·흰 단추)을 그대로 쓴다.
+/* NEXQUON 랜딩 공통 — 장충 Master 로그인 화면의 말(먹색 바탕·흰 선 도면·각진 칸·흰 단추)을 그대로 쓴다.
    켜진 불빛(--lamp)은 '켜짐'을 뜻할 때만 쓴다. */
 :root {
   --ink-0: #1b1e23;
@@ -212,7 +212,7 @@ html{scroll-padding-top:0}body{font-variant-numeric:tabular-nums}.top{background
 .name2 h3{font-weight:500;margin-top:24px;color:var(--dim)}.name2 h3 em{font-style:normal;font-weight:600;font-size:clamp(24px,1.9vw,36px);color:var(--mint);margin-right:10px;letter-spacing:-.03em}.name2 p{color:var(--mist);font-size:clamp(16px,1vw,19px);margin-top:6px;max-width:19em}
 .name2{display:grid;margin-top:0}
 .name2 .m2{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);max-width:19em}.name2 .m2 strong{font-weight:600;color:var(--white)}
-/* 장충 AI 시연 */
+/* 장충 Master 시연 */
 .demo{height:520vh}
 .demo .pin{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(28px,4vw,80px);align-items:center;align-content:center;padding-bottom:0}
 .demo .kick{color:var(--mintd);font-weight:600;font-size:18px;margin-bottom:8px}.demo h2{font-size:clamp(40px,3.9vw,74px)}
@@ -273,7 +273,7 @@ footer{position:relative;z-index:3;background:var(--ink-0);color:var(--dim);font
 .cdx{background:var(--tint);border-radius:22px;padding:clamp(20px,1.7vw,32px);display:flex;flex-direction:column;justify-content:space-between;min-height:0}
 .cdx svg{opacity:calc(var(--g,0)*12);flex:1;min-height:0;width:100%;overflow:visible;fill:none;stroke:var(--slate);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.cdx path[pathLength]{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--g,0))}.cdx .d{stroke:var(--mintd);stroke-width:2.2}.cdx .fut{stroke:var(--mintd);stroke-width:2.2;stroke-dasharray:5 6;opacity:var(--g,0)}.cdx circle{fill:var(--tint);stroke:var(--mintd);stroke-width:2.2;opacity:var(--g,0)}
 .cdx p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px}.cdx b{font-size:clamp(22px,1.6vw,31px);font-weight:600}.cdx p span{color:var(--mute);font-size:clamp(15px,.95vw,18px);white-space:nowrap}
-/* 장충 AI 창 → 장충 AI 쪽 첫 화면으로 커지며 넘어간다 */
+/* 장충 Master 창 → 장충 Master 쪽 첫 화면으로 커지며 넘어간다 */
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 .top{view-transition-name:top}.jcp,.jc #gl{view-transition-name:jc}.jcp b,.jc .first .big{view-transition-name:jct}
 ::view-transition-group(*){animation-duration:.75s;animation-timing-function:cubic-bezier(.6,0,.15,1)}.jc .scrim.first{view-transition-name:jsc}.jc .first .kick{view-transition-name:jk}.jc .first .sub{view-transition-name:js}.jc .first .lead{view-transition-name:jl}.jc .first .btns{view-transition-name:jb}
@@ -383,3 +383,4 @@ html:has(body.lite){background:#F3F6FB}
 .vs tr>:nth-child(3){background:#fff;color:var(--navy)}.vs tbody td:nth-child(3){font-weight:500}.vs thead th:nth-child(3){border-radius:16px 16px 0 0;color:var(--mintd)}.vs tbody tr:last-child td:nth-child(3){border-radius:0 0 16px 16px}
 .vs .vn{margin-top:clamp(16px,2.4vh,26px);font-size:clamp(14.5px,.88vw,17px);color:var(--mute);line-height:1.6;word-break:keep-all}.vs .vn a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:900px){.demo .sb{top:566px;padding:9px 18px}.demo .ap{top:642px}.vs .hd2{grid-template-columns:1fr}.vs .hd2 p{padding-left:0}.vs{padding-top:84px;padding-bottom:70px}.vs table,.vs tbody,.vs tr,.vs td,.vs tbody th{display:block;width:auto}.vs thead{display:none}.vs tbody tr{border-top:1px solid #D3DCEA;padding:18px 0}.vs th,.vs td{border:0;padding:0}.vs tbody td{margin-top:10px;font-size:16px}.vs tbody td::before{content:attr(data-h);display:block;font-size:14px;font-weight:600;color:var(--mute)}.vs tbody td:nth-child(3),.vs tbody tr:last-child td:nth-child(3){background:#fff;border-radius:12px;padding:12px 14px}.vs tbody td:nth-child(3)::before{color:var(--mintd)}}
+.era3 p{text-wrap:pretty}

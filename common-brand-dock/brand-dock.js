@@ -19,7 +19,7 @@
   {id:'education',name:'교육진흥원',sub:'실무교육·교육 수강권',image:'kahe-logo.png',description:'교육과정을 살펴보거나 수강권을 이용하세요',children:[
    {name:'한국공동주택교육진흥원',desc:'교육과정 안내 · 수강 신청',href:'https://www.kahe.kr/index/index.html'},
    {name:'교육 수강권 전용페이지',desc:'수강권으로 이용할 교육 살펴보기',href:'https://ticket.jjjjnate.chatgpt.site/'}]},
-  {id:'jc',isNew:true,name:'장기수선계획',sub:'장충 AI · AI 장기수선계획',href:'https://jc.nexquon.co.kr/',image:'long-term-repair-logo.webp',description:'장기수선계획 검토·조정을 고도화된 전문 프로그램과 전문 검토위원이 빠르고 정확하게 지원합니다.',features:['공사 변경과 적립계획 계산','장기수선계획서·조정 비교표 작성'],action:'장충 AI 바로가기'},
+  {id:'jc',isNew:true,name:'장기수선계획',sub:'장충 Master · 검토·조정',href:'https://jc.nexquon.co.kr/',image:'long-term-repair-logo.webp',description:'장기수선계획 검토·조정을 고도화된 전문 프로그램과 전문 검토위원이 빠르고 정확하게 지원합니다.',features:['공사 변경과 적립계획 계산','장기수선계획서·조정 비교표 작성'],action:'장충 Master 바로가기'},
   {id:'materials',name:'자재피아',sub:'공동주택 관리용품·자재 구매',href:'https://www.jajaeapt.com/',image:'jajaepia-logo.png',description:'공동주택 관리현장에 필요한 자재와 물품을 확인하고 구매하세요.',action:'자재피아 바로가기'},
  ];
  function mount(options={}){
@@ -29,7 +29,7 @@
   const dock=e('aside',{class:'dock','aria-label':'공동주택 관련 서비스'});
   const base=new URL(options.baseUrl||rootUrl,document.baseURI);
   const css=e('style');css.textContent=options.css||window.CommonBrandDockCSS||'';
-  if(!css.textContent){const link=e('link',{rel:'stylesheet',href:new URL('brand-dock.css?v=191d024e',base).href});shadow.append(link);dock.hidden=true;link.addEventListener('load',()=>dock.hidden=false);link.addEventListener('error',()=>{console.error('CommonBrandDock: stylesheet unavailable');instance?.destroy();});}
+  if(!css.textContent){const link=e('link',{rel:'stylesheet',href:new URL('brand-dock.css?v=965ccacd',base).href});shadow.append(link);dock.hidden=true;link.addEventListener('load',()=>dock.hidden=false);link.addEventListener('error',()=>{console.error('CommonBrandDock: stylesheet unavailable');instance?.destroy();});}
   const top=Math.max(8,Number(options.top??script?.dataset.top??96)||96);
   dock.style.setProperty('--dock-top',top+'px');dock.style.setProperty('--dock-left',(Number(options.left??16)||16)+'px');dock.style.setProperty('--dock-z',Number(options.zIndex)||1000);
   const rail=e('div',{class:'rail'}),title=e('div',{class:'title'},'관련 서비스');
@@ -59,7 +59,7 @@
    const mark=e('span',{class:'mark','aria-hidden':'true'});
    const override=options.logos?.[brand.id];
    if(override||brand.image)mark.append(e('img',{src:override||new URL('assets/'+brand.image,base).href,alt:''}));
-   else{const word=e('span',{class:'wordmark'},brand.word);if(brand.id==='hub')word.style.color='white';if(brand.id==='jc'){word.className='logo-pending';mark.title='장충 AI 로고 원본 적용 대기';}if(brand.wordSub)word.append(e('small',{},brand.wordSub));mark.append(word);}
+   else{const word=e('span',{class:'wordmark'},brand.word);if(brand.id==='hub')word.style.color='white';if(brand.id==='jc'){word.className='logo-pending';mark.title='장충 Master 로고 원본 적용 대기';}if(brand.wordSub)word.append(e('small',{},brand.wordSub));mark.append(word);}
    const labels={ai:'우리단지\nAI',a2p:'A2P솔루션',safety:'안심\n안전관리',jc:'장기수선\n계획'};
    button.setAttribute('aria-label',brand.name+', '+brand.sub+(brand.isNew?', 신규 서비스':''));button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','dock-panel-'+brand.id);
    const copy=e('span',{class:'copy'});copy.append(e('span',{class:'name'},labels[brand.id]||brand.name),e('span',{class:'sub'},brand.sub));if(brand.id==='ai'){const wordmark=e('span',{class:'our-ai-logo','aria-hidden':'true'});wordmark.append(e('span',{class:'our-ai-name'},'우리단지'),e('strong',{class:'our-ai-letters'},'AI'));button.append(wordmark);}else button.append(mark,copy);if(brand.free)button.append(e('span',{class:'entry-free'},'무료'));if(brand.isNew)button.append(e('span',{class:'entry-new','aria-label':'신규 서비스'},'NEW'));item.append(button);items.append(item);entries.push(button);
